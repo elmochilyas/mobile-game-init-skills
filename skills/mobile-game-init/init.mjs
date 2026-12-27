@@ -22,15 +22,28 @@ import { join, resolve, dirname } from 'path'
 
 const SCRIPT_DIR = dirname(resolve(process.argv[1] || '.'))
 const args = process.argv.slice(2)
-const get = (flag, def) => {
-  const i = args.indexOf(flag)
-  return i !== -1 && i + 1 < args.length ? args[i + 1] : def
+// Simple argument parser supporting both --flag value and --flag=value formats
+const values = {}
+let i = 0
+while (i < args.length) {
+  const arg = args[i]
+  if (arg.startsWith('--')) {
+    const eqIdx = arg.indexOf('=')
+    if (eqIdx !== -1) {
+      values[arg.slice(2, eqIdx)] = arg.slice(eqIdx + 1)
+    } else if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+      values[arg.slice(2)] = args[++i]
+    } else {
+      values[arg.slice(2)] = true
+    }
+  }
+  i++
 }
 // Single copy of templates lives in mobile-capacitor-scaffold/templates/
-const TEMPLATES_DIR = resolve(get('--templates', join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates')))
-const APP_ID = get('--app-id', 'com.example.mygame')
-const APP_NAME = get('--app-name', 'My Mobile Game')
-const PROJECT_ROOT = resolve(get('--project', process.cwd()))
+const TEMPLATES_DIR = resolve(values.templates ?? join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
+const APP_ID = values['app-id'] ?? 'com.example.mygame'
+const APP_NAME = values['app-name'] ?? 'My Mobile Game'
+const PROJECT_ROOT = resolve(values.project ?? process.cwd())
 
 let failures = 0
 let warnings = 0

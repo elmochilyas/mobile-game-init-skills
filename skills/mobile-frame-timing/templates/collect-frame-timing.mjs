@@ -14,14 +14,32 @@
 //
 // Requires Node 24+ (global WebSocket). No npm install needed.
 
-const [url] = process.argv.slice(2)
+// Simple argument parser supporting both --flag value and --flag=value formats
+const args = process.argv.slice(2)
+const values = {}
+let i = 0
+while (i < args.length) {
+  const arg = args[i]
+  if (arg.startsWith('--')) {
+    const eqIdx = arg.indexOf('=')
+    if (eqIdx !== -1) {
+      values[arg.slice(2, eqIdx)] = arg.slice(eqIdx + 1)
+    } else if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+      values[arg.slice(2)] = args[++i]
+    } else {
+      values[arg.slice(2)] = true
+    }
+  }
+  i++
+}
+const [url] = args.filter((a) => !a.startsWith('--'))
 if (!url) {
   console.error('Usage: node scripts/collect-frame-timing.mjs <webSocketDebuggerUrl> [--duration 15] [--target-fps 60]')
   process.exit(1)
 }
 
-const duration = Number(process.argv.find((a) => a.startsWith('--duration='))?.split('=')[1]) || 15
-const targetFps = Number(process.argv.find((a) => a.startsWith('--target-fps='))?.split('=')[1]) || 60
+const duration = Number(values.duration) || 15
+const targetFps = Number(values['target-fps']) || 60
 const frameBudgetMs = 1000 / targetFps
 // Documented 10% tolerance for occasional frame spikes
 const TOLERANCE = 1.10

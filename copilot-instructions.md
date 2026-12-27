@@ -15,10 +15,10 @@ node skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Ga
 **If installed globally** (via `npx skills add -g`):
 ```sh
 # Linux/macOS:
-node ~/.agents/skills/elmochilyas/mobile-game-init-skills/skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
+node ~/.agents/skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
 
 # Windows:
-node %USERPROFILE%\.agents\skills\elmochilyas\mobile-game-init-skills\skills\mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
+node %USERPROFILE%\.agents\skills\mobile-game-init\init.mjs --app-id com.your.mygame --app-name "My Game"
 ```
 
 ## Install

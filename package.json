@@ -19,5 +19,8 @@
   "bugs": {
     "url": "https://github.com/elmochilyas/mobile-game-init-skills/issues"
   },
-  "homepage": "https://github.com/elmochilyas/mobile-game-init-skills#readme"
+  "homepage": "https://github.com/elmochilyas/mobile-game-init-skills#readme",
+  "devDependencies": {
+    "ws": "^8.18.0"
+  }
 }

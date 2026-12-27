@@ -69,19 +69,19 @@ jobs:
       - name: Find installed skill pack path
         id: skill-path
         run: |
-          # Skills install globally to ~/.agents/skills/<owner>/<repo>/
-          SKILL_PATH="$HOME/.agents/skills/elmochilyas/mobile-game-init-skills"
+          # Skills install globally to ~/.agents/skills/<skill-name>/
+          SKILL_PATH="$HOME/.agents/skills/mobile-game-init"
           if [ ! -d "$SKILL_PATH" ]; then
             # Fallback: search common locations
-            SKILL_PATH=$(find ~/.agents/skills -maxdepth 2 -name "mobile-game-init-skills" -type d 2>/dev/null | head -1)
+            SKILL_PATH=$(find ~/.agents/skills -maxdepth 2 -name "mobile-game-init" -type d 2>/dev/null | head -1)
           fi
           echo "SKILL_PATH=$SKILL_PATH" >> $GITHUB_OUTPUT
           echo "Using skill path: $SKILL_PATH"
       - name: Create empty test folder and copy init.mjs + templates
         run: |
           rm -rf /tmp/init-test && mkdir -p /tmp/init-test
-          cp "${{ steps.skill-path.outputs.SKILL_PATH }}/skills/mobile-game-init/init.mjs" /tmp/init-test/
-          cp -r "${{ steps.skill-path.outputs.SKILL_PATH }}/skills/mobile-capacitor-scaffold/templates/" /tmp/init-test/templates/
+          cp "${{ steps.skill-path.outputs.SKILL_PATH }}/init.mjs" /tmp/init-test/
+          cp -r "${HOME}/.agents/skills/mobile-capacitor-scaffold/templates/" /tmp/init-test/templates/
           ls -la /tmp/init-test/
           ls -la /tmp/init-test/templates/
       - name: Run init.mjs (first time)
@@ -104,3 +104,21 @@ jobs:
       - name: Verify debug APK still exists after second run
         run: |
           test -f /tmp/init-test/android/app/build/outputs/apk/debug/app-debug.apk && echo "app-debug.apk OK after 2nd run"
+
+  # 3. Run behavior tests (coin respawn + frame timing)
+  tests:
+    name: Run behavior tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Checkout skill pack
+        uses: actions/checkout@v4
+      - name: Install dev dependencies
+        run: npm install
+      - name: Run coin respawn test
+        run: node tests/test-coin-respawn.mjs
+      - name: Run frame timing test
+        run: node tests/test-frame-timing.mjs
