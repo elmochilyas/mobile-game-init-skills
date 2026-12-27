@@ -192,6 +192,30 @@ function addAndroid() {
 }
 
 // ============================================================
+// Step 5.5 — Override compileSdkVersion for CI
+// ============================================================
+function overrideCompileSdk() {
+  const compileSdk = process.env.COMPILE_SDK_VERSION
+  if (!compileSdk) return
+  log('\n== Step 5.5: Override compileSdkVersion ==')
+  const vg = join(PROJECT_ROOT, 'android', 'variables.gradle')
+  if (!existsSync(vg)) {
+    warn(`variables.gradle not found at ${vg}, skipping compileSdk override`)
+    return
+  }
+  let content = readFileSync(vg, 'utf8')
+  const before = content
+  content = content.replace(/compileSdkVersion = \d+/, `compileSdkVersion = ${compileSdk}`)
+  content = content.replace(/targetSdkVersion = \d+/, `targetSdkVersion = ${compileSdk}`)
+  if (content !== before) {
+    writeFileSync(vg, content, 'utf8')
+    ok(`compileSdkVersion overridden to ${compileSdk}`)
+  } else {
+    warn(`compileSdkVersion not found in variables.gradle`)
+  }
+}
+
+// ============================================================
 // Step 6 — Build
 // ============================================================
 function build() {
@@ -237,6 +261,7 @@ async function main() {
   replacePlaceholders()
   installDeps()
   addAndroid()
+  overrideCompileSdk()
   build()
   installOnDevice()
 
