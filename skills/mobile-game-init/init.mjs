@@ -192,51 +192,6 @@ function addAndroid() {
 }
 
 // ============================================================
-// Step 5.5 — Override compileSdkVersion for CI
-// ============================================================
-function overrideCompileSdk() {
-  const compileSdk = process.env.COMPILE_SDK_VERSION
-  if (!compileSdk) return
-  log('\n== Step 5.5: Override compileSdkVersion ==')
-  const vg = join(PROJECT_ROOT, 'android', 'variables.gradle')
-  if (!existsSync(vg)) {
-    warn(`variables.gradle not found at ${vg}, skipping compileSdk override`)
-    return
-  }
-  let content = readFileSync(vg, 'utf8')
-  const before = content
-  content = content.replace(/compileSdkVersion = \d+/, `compileSdkVersion = ${compileSdk}`)
-  content = content.replace(/targetSdkVersion = \d+/, `targetSdkVersion = ${compileSdk}`)
-  if (content !== before) {
-    writeFileSync(vg, content, 'utf8')
-    ok(`compileSdkVersion overridden to ${compileSdk}`)
-  } else {
-    warn(`compileSdkVersion not found in variables.gradle`)
-  }
-}
-
-// ============================================================
-// Step 5.6 — Disable AarMetadata check for CI
-// ============================================================
-function disableAarMetadata() {
-  log('\n== Step 5.6: Disable AarMetadata check ==')
-  const bg = join(PROJECT_ROOT, 'android', 'app', 'build.gradle')
-  if (!existsSync(bg)) {
-    warn(`app/build.gradle not found at ${bg}, skipping AarMetadata disable`)
-    return
-  }
-  let content = readFileSync(bg, 'utf8')
-  if (content.includes('checkDebugAarMetadata')) {
-    ok('checkDebugAarMetadata already configured')
-    return
-  }
-  // Append task disable at the end of the file (top-level Gradle call)
-  content += '\ntasks.named(\'checkDebugAarMetadata\') { enabled = false }\n'
-  writeFileSync(bg, content, 'utf8')
-  ok('checkDebugAarMetadata disabled')
-}
-
-// ============================================================
 // Step 6 — Build
 // ============================================================
 function build() {
@@ -282,8 +237,6 @@ async function main() {
   replacePlaceholders()
   installDeps()
   addAndroid()
-  overrideCompileSdk()
-  disableAarMetadata()
   build()
   installOnDevice()
 

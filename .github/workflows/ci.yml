@@ -59,16 +59,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Set up Android SDK command-line tools
+      - name: Set up Android SDK ${{ env.ANDROID_API }}
         uses: android-actions/setup-android@v4
         with:
           cmdline-tools-version: latest
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1
-          sdkmanager "platform-tools"
-          sdkmanager "platforms;android-36"
-          sdkmanager "build-tools;36.0.0"
+          accept-android-sdk-licenses: true
       - name: Checkout skill pack
         uses: actions/checkout@v4
       - name: Create empty test folder and copy mobile-game-init skill
@@ -80,7 +75,6 @@ jobs:
         env:
           JAVA_HOME: ${{ env.JAVA_HOME }}
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          COMPILE_SDK_VERSION: '36'
         run: |
           cd /tmp/init-test
           node init.mjs --app-id com.ci.mygame --app-name "CI Test Game"
@@ -91,7 +85,6 @@ jobs:
         env:
           JAVA_HOME: ${{ env.JAVA_HOME }}
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          COMPILE_SDK_VERSION: '36'
         run: |
           cd /tmp/init-test
           node init.mjs --app-id com.ci.mygame --app-name "CI Test Game"
