@@ -27,6 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Checkout skill pack
+        uses: actions/checkout@v4
       - name: Install skill pack
         run: npx -y skills add elmochilyas/mobile-game-init-skills -g -y
       - name: List skills from the pack
@@ -37,7 +39,7 @@ jobs:
           echo "list<<EOF" >> $GITHUB_OUTPUT
           echo "$output" >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
-      - name: Assert all 9 skills are discovered
+      - name: Assert all 10 skills are discovered
         run: |
           output="${{ steps.list.outputs.list }}"
           for s in mobile-game-router mobile-game-init mobile-env-setup mobile-capacitor-scaffold mobile-android-build mobile-device-test mobile-asset-pipeline mobile-performance mobile-frame-timing mobile-publish-prep; do
