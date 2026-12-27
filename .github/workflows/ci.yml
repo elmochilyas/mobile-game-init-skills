@@ -67,8 +67,12 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null 2>&1
           sdkmanager "platform-tools"
-          sdkmanager "platforms;android-${{ env.ANDROID_API }}" || { echo "Available platforms:"; sdkmanager --list | grep "platforms;" | head -10; exit 1; }
-          sdkmanager "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
+          sdkmanager "platforms;android-36"
+          sdkmanager "build-tools;36.0.0"
+      - name: Override compileSdk for CI (SDK 37 not available in runner)
+        run: |
+          sed -i 's/compileSdkVersion = 37/compileSdkVersion = 36/' android/variables.gradle
+          sed -i 's/targetSdkVersion = 37/targetSdkVersion = 36/' android/variables.gradle
       - name: Checkout skill pack
         uses: actions/checkout@v4
       - name: Create empty test folder and copy mobile-game-init skill
