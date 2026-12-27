@@ -226,22 +226,19 @@ function disableAarMetadata() {
     return
   }
   let content = readFileSync(bg, 'utf8')
-  if (content.includes('aarMetadata')) {
-    ok('aarMetadata already configured')
+  if (content.includes('checkDebugAarMetadata')) {
+    ok('checkDebugAarMetadata already configured')
     return
   }
-  // Insert aarMetadata block before buildTypes
-  const buildTypesMatch = content.match(/buildTypes\s*\{/)
-  if (buildTypesMatch) {
-    const insertPos = buildTypesMatch.index
-    content =
-      content.slice(0, insertPos) +
-      '    aarMetadata {\n      enabled = false\n    }\n' +
-      content.slice(insertPos)
-    writeFileSync(bg, content, 'utf8')
-    ok('aarMetadata disabled')
+  // Insert task disable before the last closing brace of android {}
+  const lines = content.split('\n')
+  const insertLine = lines.findLastIndex(l => l.trim() === '}')
+  if (insertLine !== -1) {
+    lines.splice(insertLine, 0, '    tasks.named(\'checkDebugAarMetadata\') { enabled = false }')
+    writeFileSync(bg, lines.join('\n'), 'utf8')
+    ok('checkDebugAarMetadata disabled')
   } else {
-    warn('buildTypes block not found in build.gradle')
+    warn('Could not find insertion point in build.gradle')
   }
 }
 
