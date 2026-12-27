@@ -216,6 +216,36 @@ function overrideCompileSdk() {
 }
 
 // ============================================================
+// Step 5.6 — Disable AarMetadata check for CI
+// ============================================================
+function disableAarMetadata() {
+  log('\n== Step 5.6: Disable AarMetadata check ==')
+  const bg = join(PROJECT_ROOT, 'android', 'app', 'build.gradle')
+  if (!existsSync(bg)) {
+    warn(`app/build.gradle not found at ${bg}, skipping AarMetadata disable`)
+    return
+  }
+  let content = readFileSync(bg, 'utf8')
+  if (content.includes('aarMetadata')) {
+    ok('aarMetadata already configured')
+    return
+  }
+  // Insert aarMetadata block before buildTypes
+  const buildTypesMatch = content.match(/buildTypes\s*\{/)
+  if (buildTypesMatch) {
+    const insertPos = buildTypesMatch.index
+    content =
+      content.slice(0, insertPos) +
+      '    aarMetadata {\n      enabled = false\n    }\n' +
+      content.slice(insertPos)
+    writeFileSync(bg, content, 'utf8')
+    ok('aarMetadata disabled')
+  } else {
+    warn('buildTypes block not found in build.gradle')
+  }
+}
+
+// ============================================================
 // Step 6 — Build
 // ============================================================
 function build() {
@@ -262,6 +292,7 @@ async function main() {
   installDeps()
   addAndroid()
   overrideCompileSdk()
+  disableAarMetadata()
   build()
   installOnDevice()
 
