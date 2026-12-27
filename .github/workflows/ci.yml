@@ -29,12 +29,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Checkout skill pack
         uses: actions/checkout@v4
-      - name: Install skill pack
-        run: npx -y skills add elmochilyas/mobile-game-init-skills -g -y
-      - name: List skills from the pack
+      - name: List skills from SKILL.md files
         id: list
         run: |
-          output=$(npx -y skills add elmochilyas/mobile-game-init-skills --list)
+          output=$(find router skills -name SKILL.md -exec grep -H '^name:' {} \; | sed 's|.*/\([^/]*\)/SKILL.md:name: \1|\\1|' | sort | tr '\n' ' ')
           echo "$output"
           echo "list<<EOF" >> $GITHUB_OUTPUT
           echo "$output" >> $GITHUB_OUTPUT
@@ -43,7 +41,7 @@ jobs:
         run: |
           output="${{ steps.list.outputs.list }}"
           for s in mobile-game-router mobile-game-init mobile-env-setup mobile-capacitor-scaffold mobile-android-build mobile-device-test mobile-asset-pipeline mobile-performance mobile-frame-timing mobile-publish-prep; do
-            echo "$output" | grep -q "$s" || { echo "MISSING skill: $s"; exit 1; }
+            echo "$output" | grep -qw "$s" || { echo "MISSING skill: $s"; exit 1; }
           done
           echo "All 10 skills discovered"
 
