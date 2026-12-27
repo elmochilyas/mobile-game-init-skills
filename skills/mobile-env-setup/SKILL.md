@@ -1,6 +1,11 @@
+---
+name: mobile-env-setup
+description: Install and verify the mobile game development environment: Node 24+, JDK 21, Android SDK command-line tools (platform-tools, platform 34, build-tools 34.0.0). Use once per machine or when the env checker reports missing tools.
+---
+
 # mobile-env-setup
 
-Install and verify the mobile game development environment: JDK 21, Android SDK command-line tools, Node 20+, and Capacitor CLI.
+Install and verify the mobile game development environment: Node 24+, JDK 21, and Android SDK command-line tools.
 
 ## When to use
 
@@ -13,12 +18,12 @@ Before creating any new mobile game project. Use once per machine, or when the e
 
 ## Steps
 
-### 1. Install Node.js 20+
+### 1. Install Node.js 24+
 
 Download the LTS installer from https://nodejs.org and run it. Verify:
 
 ```sh
-node --version   # v20.x or higher
+node --version   # v24.x or higher
 npm --version
 ```
 
@@ -82,15 +87,17 @@ export ANDROID_HOME=<your android sdk path>
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
 yes | sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 ```
 
 ### 4. Verify
 
 ```sh
-java -version           # openjdk 21.x
-adb version             # Android Debug Bridge 1.0.x
-npx cap --version       # 9.x (after npm install @capacitor/cli)
+node --version           # v24.x or higher
+java -version            # openjdk 21.x
+adb version              # Android Debug Bridge 1.0.x
+sdkmanager --list_installed | grep -E "platform-tools|platforms;android-34|build-tools;34.0.0"
+npx cap --version        # 9.x (after npm install @capacitor/cli)
 ```
 
 If `npx cap` is not found yet, install it in the project folder first (see `mobile-capacitor-scaffold`).
@@ -99,7 +106,7 @@ If `npx cap` is not found yet, install it in the project folder first (see `mobi
 
 - `JAVA_HOME` pointing to JDK 21
 - `ANDROID_HOME` pointing to Android SDK
-- `platform-tools`, `platforms;android-37.0`, `build-tools;37.0.0` installed
+- `platform-tools`, `platforms;android-34`, `build-tools;34.0.0` installed
 - `adb` and `sdkmanager` on PATH
 
 ## Next

@@ -1,0 +1,23 @@
+{
+  "name": "{{APP_NAME}}",
+  "version": "1.0.0",
+  "description": "A Capacitor mobile game",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "sync:android": "npx cap sync android",
+    "build:android": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "test:device": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
+    "check:tools": "./skills/mobile-env-setup/check-mobile-tools.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "phaser": "^3.80.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

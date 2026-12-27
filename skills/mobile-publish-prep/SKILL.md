@@ -1,3 +1,8 @@
+---
+name: mobile-publish-prep
+description: Prepare your Capacitor app for app store release: signing, versioning, and store metadata. Optional — skip if you only build and test locally. Requires mobile-android-build to be complete.
+---
+
 # mobile-publish-prep
 
 Prepare your Capacitor app for app store release: signing, versioning, and store metadata. Optional — skip if you only build and test locally.
@@ -32,23 +37,31 @@ Edit `android/app/build.gradle`:
 android {
     signingConfigs {
         release {
-            storeFile file("../my-app.keystore")
-            storePassword "your-store-password"
-            keyAlias "my-key"
-            keyPassword "your-key-password"
+            storeFile file('keystore.properties' ?: '../my-app.keystore')
+            storePassword project.hasProperty('RELEASE_STORE_PASSWORD') ? project.getProperty('RELEASE_STORE_PASSWORD') : ''
+            keyAlias project.hasProperty('RELEASE_KEY_ALIAS') ? project.getProperty('RELEASE_KEY_ALIAS') : 'my-key'
+            keyPassword project.hasProperty('RELEASE_KEY_PASSWORD') ? project.getProperty('RELEASE_KEY_PASSWORD') : ''
         }
     }
     buildTypes {
         release {
             signingConfig signingConfigs.release
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
 ```
 
-Never commit real passwords to git. Use `keystore.properties` or environment variables.
+Create `keystore.properties` (never commit this file):
+
+```properties
+storeFile=../my-app.keystore
+storePassword=your-store-password
+keyAlias=my-key
+keyPassword=your-key-password
+```
+
+Pass passwords via Gradle properties (`-PRELEASE_STORE_PASSWORD=...`) or CI secrets.
 
 ### 3. Bump version
 
@@ -58,11 +71,11 @@ In `capacitor.config.json`:
 {
   "appId": "com.example.mygame",
   "appName": "My Mobile Game",
-  "version": "1.0.0"
+  "webDir": "dist"
 }
 ```
 
-In `android/app/build.gradle`:
+Version is managed in `android/app/build.gradle`:
 
 ```groovy
 defaultConfig {
@@ -76,14 +89,24 @@ Increment `versionCode` for every upload to Google Play.
 
 ### 4. Build release
 
+AAB (Google Play preferred):
+
 ```sh
 npx cap sync android
 cd android
-.\gradlew.bat assembleRelease   # Windows
-./gradlew assembleRelease       # macOS / Linux
+./gradlew bundleRelease
 ```
 
-Output: `app/build/outputs/apk/release/app-release.apk` (signed) or `.aab` if configured for bundle.
+Output: `android/app/build/outputs/bundle/release/app-release.aab`
+
+APK:
+
+```sh
+cd android
+./gradlew assembleRelease
+```
+
+Output: `android/app/build/outputs/apk/release/app-release.apk`
 
 ### 5. Store assets
 

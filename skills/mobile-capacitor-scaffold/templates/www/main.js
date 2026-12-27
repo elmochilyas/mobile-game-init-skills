@@ -1,0 +1,270 @@
+import Phaser from 'phaser'
+
+const CONFIG = {
+  width: 360,
+  height: 640,
+  gravity: 1400,
+  jump: -520,
+  obstacleSpeed: 220,
+  spawnInterval: 1400,
+}
+
+class BootScene extends Phaser.Scene {
+  preload() {
+    // No external assets — everything is drawn programmatically
+  }
+
+  create() {
+    this.scene.start('GameScene')
+  }
+}
+
+class GameScene extends Phaser.Scene {
+  constructor() {
+    super('GameScene')
+  }
+
+  create() {
+    this.score = 0
+    this.gameOver = false
+    this.paused = false
+    this.lastFrameTime = 0
+    this.frameCount = 0
+    this.fps = 0
+
+    // Background
+    this.add.rectangle(0, 0, CONFIG.width, CONFIG.height, 0x0f172a).setOrigin(0)
+
+    // Ground
+    this.ground = this.add.rectangle(0, CONFIG.height - 56, CONFIG.width, 56, 0x334155).setOrigin(0)
+    this.physics.add.existing(this.ground)
+    this.ground.body.setAllowGravity(false)
+    this.ground.body.setImmovable(true)
+
+    // Player
+    this.player = this.add.rectangle(60, CONFIG.height - 112, 32, 32, 0x38bdf8)
+    this.physics.add.existing(this.player)
+    this.player.body.setCollideWorldBounds(true)
+    this.player.body.setGravityY(CONFIG.gravity)
+    this.player.body.setBounce(0)
+    this.player.jumps = 0
+    this.player.maxJumps = 2
+
+    // Obstacles group
+    this.obstacles = this.physics.add.group()
+
+    // Coins group
+    this.coins = this.physics.add.group()
+
+    // Collisions
+    this.physics.add.collider(this.player, this.ground, () => {
+      this.player.jumps = 0
+    })
+    this.physics.add.collider(this.player, this.obstacles, this.hitObstacle, null, this)
+    this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this)
+
+    // Input
+    this.input.on('pointerdown', () => this.jump())
+    this.input.keyboard.on('keydown-SPACE', () => this.jump())
+    this.input.keyboard.on('keydown-UP', () => this.jump())
+
+    // Spawn timer
+    this.time.addEvent({
+      delay: CONFIG.spawnInterval,
+      callback: this.spawnObstacle,
+      callbackScope: this,
+      loop: true,
+    })
+
+    // Initial obstacle
+    this.spawnObstacle()
+    this.spawnCoin()
+
+    // Pause when app goes to background
+    this.scale.on('resize', () => this.resize())
+    window.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.paused = true
+        this.physics.pause()
+      } else {
+        this.paused = false
+        this.physics.resume()
+      }
+    })
+
+    // Android back button
+    if (window.Capacitor) {
+      window.Capacitor.Plugins.App.addListener('backButton', () => {
+        if (this.gameOver) {
+          this.restart()
+        } else {
+          this.pauseGame()
+        }
+      })
+    }
+
+    this.resize()
+  }
+
+  resize() {
+    if (!this.scale) return
+    // Phaser handles canvas scaling automatically
+  }
+
+  jump() {
+    if (this.gameOver || this.paused) return
+    if (this.player.jumps < this.player.maxJumps) {
+      this.player.body.setVelocityY(CONFIG.jump)
+      this.player.jumps++
+      this.tweens.add({
+        targets: this.player,
+        scaleX: 0.8,
+        scaleY: 1.2,
+        duration: 100,
+        yoyo: true,
+      })
+    }
+  }
+
+  spawnObstacle() {
+    if (this.gameOver) return
+    const h = 40 + Math.random() * 60
+    const obstacle = this.add.rectangle(
+      CONFIG.width + 20,
+      CONFIG.height - 56 - h / 2,
+      24,
+      h,
+      0xf87171
+    )
+    this.physics.add.existing(obstacle)
+    obstacle.body.setAllowGravity(false)
+    obstacle.body.setImmovable(true)
+    obstacle.body.setVelocityX(-CONFIG.obstacleSpeed)
+    this.obstacles.add(obstacle)
+
+    // Cleanup off-screen obstacles
+    this.obstacles.children.iterate((obj) => {
+      if (obj.x + obj.width / 2 < 0) {
+        obj.destroy()
+      }
+    })
+  }
+
+  spawnCoin() {
+    if (this.gameOver) return
+    const y = CONFIG.height - 120 - Math.random() * 100
+    const coin = this.add.circle(CONFIG.width + 40, y, 8, 0xfacc15)
+    this.physics.add.existing(coin)
+    coin.body.setAllowGravity(false)
+    coin.body.setImmovable(true)
+    coin.body.setVelocityX(-CONFIG.obstacleSpeed)
+    this.coins.add(coin)
+
+    this.coins.children.iterate((obj) => {
+      if (obj.x + obj.radius < 0) {
+        obj.destroy()
+      }
+    })
+  }
+
+  collectCoin(player, coin) {
+    coin.destroy()
+    this.score += 10
+    this.updateScore()
+    // Spawn next coin after a delay
+    this.time.delayedCall(800, () => this.spawnCoin())
+  }
+
+  hitObstacle() {
+    if (this.gameOver) return
+    this.gameOver = true
+    this.physics.pause()
+    this.tweens.add({
+      targets: this.player,
+      tint: 0xff0000,
+      duration: 200,
+    })
+    // Save best score
+    const best = localStorage.getItem('mygame-best') || 0
+    if (this.score > best) {
+      localStorage.setItem('mygame-best', this.score)
+    }
+    this.showGameOver()
+  }
+
+  updateScore() {
+    const el = document.getElementById('score')
+    if (el) el.textContent = `Score: ${this.score}`
+  }
+
+  showGameOver() {
+    const hint = document.getElementById('hint')
+    if (hint) {
+      hint.textContent = `Game Over — Best: ${localStorage.getItem('mygame-best') || 0}. Tap to restart.`
+      hint.style.opacity = '1'
+    }
+  }
+
+  restart() {
+    this.gameOver = false
+    this.score = 0
+    this.updateScore()
+    this.player.body.reset(60, CONFIG.height - 112)
+    this.player.body.setVelocityY(0)
+    this.player.jumps = 0
+    this.player.clearTint()
+    this.obstacles.clear(true, true)
+    this.coins.clear(true, true)
+    this.spawnObstacle()
+    this.spawnCoin()
+    this.physics.resume()
+    const hint = document.getElementById('hint')
+    if (hint) hint.textContent = 'Tap to jump'
+  }
+
+  pauseGame() {
+    if (this.gameOver) return
+    this.paused = true
+    this.physics.pause()
+    const hint = document.getElementById('hint')
+    if (hint) hint.textContent = 'Paused — tap to resume'
+  }
+
+  update(time, delta) {
+    if (this.gameOver || this.paused) return
+
+    // FPS counter
+    this.frameCount++
+    if (time - this.lastFrameTime >= 1000) {
+      this.fps = this.frameCount
+      this.frameCount = 0
+      this.lastFrameTime = time
+      const el = document.getElementById('fps')
+      if (el) el.textContent = `FPS: ${this.fps}`
+    }
+
+    // Gradually speed up
+    if (Math.floor(this.score / 100) % 5 === 0 && this.score > 0) {
+      CONFIG.obstacleSpeed = 220 + (this.score / 100) * 10
+    }
+  }
+}
+
+const config = {
+  type: Phaser.AUTO,
+  width: CONFIG.width,
+  height: CONFIG.height,
+  parent: 'game',
+  backgroundColor: '#0f172a',
+  physics: {
+    default: 'arcade',
+    arcade: { gravity: { y: CONFIG.gravity }, debug: false },
+  },
+  scene: [BootScene, GameScene],
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+}
+
+new Phaser.Game(config)

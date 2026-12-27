@@ -1,6 +1,11 @@
+---
+name: mobile-android-build
+description: Build a debug APK or release AAB/APK for Android from a Capacitor project. Requires mobile-capacitor-scaffold to be complete. Uses Gradle wrapper; keeps keystore passwords out of committed files.
+---
+
 # mobile-android-build
 
-Build a debug or release Android APK / AAB from a Capacitor project.
+Build a debug APK or release AAB/APK for Android from a Capacitor project.
 
 ## When to use
 
@@ -11,6 +16,7 @@ After `mobile-capacitor-scaffold` and after making changes to `www/`. Use debug 
 - `mobile-capacitor-scaffold` completed
 - `JAVA_HOME` set to JDK 21
 - `ANDROID_HOME` set to Android SDK
+- `node 24+` installed
 
 ## Steps
 
@@ -19,45 +25,78 @@ After `mobile-capacitor-scaffold` and after making changes to `www/`. Use debug 
 From the project root:
 
 ```sh
-npx cap sync android
+npm run sync:android
 ```
 
-This copies the latest `www/` assets into `android/app/src/main/assets/public`.
+This runs `npx cap sync android`, copying the latest `dist/` assets into `android/app/src/main/assets/public`.
 
 ### 2. Build debug APK
 
-Windows (PowerShell):
-
 ```sh
-cd android
-.\gradlew.bat assembleDebug
+npm run build:android
 ```
 
-macOS / Linux:
-
-```sh
-cd android
-./gradlew assembleDebug
-```
+This runs `npm run build` (Vite → `dist/`), `npx cap sync android`, then `./gradlew assembleDebug` from `android/`.
 
 Output: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-### 3. Build release APK / AAB (optional, requires signing)
+### 3. Build release (optional, requires signing)
+
+AAB (Google Play preferred):
 
 ```sh
 cd android
-.\gradlew.bat assembleRelease   # Windows
-./gradlew assembleRelease       # macOS / Linux
+./gradlew bundleRelease
 ```
 
-Output: `android/app/build/outputs/apk/release/app-release-unsigned.apk`
+Output: `android/app/build/outputs/bundle/release/app-release.aab`
 
-Signing is required to install a release APK. See `mobile-publish-prep` for keystore setup.
+APK:
+
+```sh
+cd android
+./gradlew assembleRelease
+```
+
+Output: `android/app/build/outputs/apk/release/app-release.apk`
+
+Signing is required to install a release APK or upload an AAB. Configure `keystore.properties` (never commit real passwords):
+
+```properties
+storeFile=../my-app.keystore
+storePassword=your-store-password
+keyAlias=my-key
+keyPassword=your-key-password
+```
+
+And reference it in `android/app/build.gradle`:
+
+```groovy
+android {
+    signingConfigs {
+        release {
+            storeFile file(project.rootProject.file('keystore.properties')?.storeFile ?: '../my-app.keystore')
+            storePassword project.hasProperty('RELEASE_STORE_PASSWORD') ? project.getProperty('RELEASE_STORE_PASSWORD') : ''
+            keyAlias project.hasProperty('RELEASE_KEY_ALIAS') ? project.getProperty('RELEASE_KEY_ALIAS') : 'my-key'
+            keyPassword project.hasProperty('RELEASE_KEY_PASSWORD') ? project.getProperty('RELEASE_KEY_PASSWORD') : ''
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+        }
+    }
+}
+```
+
+Pass passwords via Gradle properties or CI secrets, never in committed files.
 
 ## Output
 
 - Debug: `app-debug.apk` (installable on any device with USB debugging enabled)
-- Release: unsigned APK / AAB (needs signing before install)
+- Release APK: `app-release.apk` (signed)
+- Release AAB: `app-release.aab` (signed, for Google Play)
 
 ## Next
 

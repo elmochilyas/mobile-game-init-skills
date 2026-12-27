@@ -1,6 +1,11 @@
+---
+name: mobile-performance
+description: Measure and fix frame-rate problems in your mobile game, targeting 60 fps on low-end Android phones. Requires mobile-device-test to confirm the game runs first.
+---
+
 # mobile-performance
 
-Measure and fix frame-rate problems in your mobile game, targeting 60fps on low-end Android phones.
+Measure and fix frame-rate problems in your mobile game, targeting 60 fps on low-end Android phones.
 
 ## When to use
 
@@ -33,7 +38,7 @@ Select your device, click **Inspect** on the WebView. In the DevTools Performanc
 |---|---|---|
 | FPS drops with many objects | Too many draw calls | Combine meshes, use texture atlases |
 | FPS drops on complex scenes | Too many triangles | Decimate meshes, use LODs |
-| Stutter on first load | Large textures unloaded | Compress textures (ASTC/ETC2), resize to max 1024px |
+| Stutter on first load | Large textures unloaded | Compress textures, resize to max 1024px |
 | Memory grows over time | Unremoved event listeners / textures | Clean up on scene change, pool objects |
 | Touch input lag | Main thread blocked | Offload heavy math to Web Workers |
 
@@ -49,6 +54,10 @@ Select your device, click **Inspect** on the WebView. In the DevTools Performanc
 - Minimize base64 image payloads (use external image files)
 - Use `requestAnimationFrame` for game loops, not `setInterval`
 - Avoid layout thrashing: read DOM dimensions once per frame
+
+### 5. Frame-timing pass/fail
+
+Use `mobile-frame-timing` to collect frame timing over `adb` and report pass/fail against your target FPS.
 
 ## Output
 

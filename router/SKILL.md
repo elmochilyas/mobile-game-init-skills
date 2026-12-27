@@ -1,3 +1,8 @@
+---
+name: mobile-game-router
+description: Entry point for mobile game development tasks. Routes to env-setup, scaffold, build, device-test, asset-pipeline, performance, or publish-prep based on the user's request. Always run first in a new project.
+---
+
 # mobile-game-router
 
 Routes mobile game development tasks to the right skill in this pack.
@@ -16,6 +21,7 @@ Starting or working on a mobile game project with Capacitor + web tech. Use this
 | "test on my phone" | `mobile-device-test` |
 | "add game assets (Blender → glTF)" | `mobile-asset-pipeline` |
 | "make it run at 60fps on cheap phones" | `mobile-performance` |
+| "measure frame timing on device" | `mobile-frame-timing` |
 | "prepare for app store release" | `mobile-publish-prep` |
 
 ## Next

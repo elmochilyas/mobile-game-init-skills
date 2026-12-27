@@ -1,15 +1,20 @@
+---
+name: mobile-asset-pipeline
+description: Create and import 2D/3D game assets with Blender, optimized for mobile WebView rendering. Use before assets appear in www/assets/.
+---
+
 # mobile-asset-pipeline
 
-Create and import 3D / 2D game assets with Blender, optimized for mobile web and Capacitor WebView rendering.
+Create and import 2D / 3D game assets with Blender, optimized for mobile WebView rendering.
 
 ## When to use
 
-Adding models, textures, or environment assets to your mobile game. Use before assets appear in `www/`.
+Adding models, textures, or environment assets to your mobile game. Use before assets appear in `www/assets/`.
 
 ## Requirements
 
 - Blender 4.2+ installed (5.3 recommended)
-- `rust-blender-mcp` or `blender-mcp` MCP server connected (recommended) OR Blender opened manually
+- `rust-blender-mcp` MCP server connected (recommended) OR Blender opened manually
 
 ## Steps
 
@@ -25,6 +30,7 @@ Adding models, textures, or environment assets to your mobile game. Use before a
 - Combine objects that share the same material (fewer draw calls)
 - Use texture atlases instead of many separate images
 - Bake lighting where possible instead of real-time lights
+- Keep textures at 1024px or smaller for mobile
 
 ### 3. Export as glTF
 
@@ -42,15 +48,14 @@ Save to `www/assets/models/` or `www/assets/textures/`.
 
 ### 4. Import into your game
 
-In your web game (Three.js, PixiJS, or plain canvas):
+In your web game:
 
 ```js
-// Three.js example
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-const loader = new GLTFLoader();
+// Example with a GLTF loader in your game loop
+const loader = new THREE.GLTFLoader()
 loader.load('assets/models/player.glb', (gltf) => {
-  scene.add(gltf.scene);
-});
+  scene.add(gltf.scene)
+})
 ```
 
 ### 5. Verify on device
