@@ -59,14 +59,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Set up Android SDK ${{ env.ANDROID_API }}
+      - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@v4
         with:
-          packages: |
-            platform-tools
-            platforms;android-${{ env.ANDROID_API }}
-            build-tools;${{ env.ANDROID_BUILD_TOOLS }}
           cmdline-tools-version: latest
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses 2>&1 | tail -3
+          sdkmanager "platform-tools" "platforms;android-${{ env.ANDROID_API }}" "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
       - name: Checkout skill pack
         uses: actions/checkout@v4
       - name: Create empty test folder and copy mobile-game-init skill
