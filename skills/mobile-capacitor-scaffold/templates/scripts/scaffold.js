@@ -7,6 +7,31 @@
 const fs = require('fs')
 const path = require('path')
 
+// Java keywords that cannot appear in an Android package name (namespace).
+const JAVA_KEYWORDS = new Set([
+  'abstract','assert','boolean','break','byte','case','catch','char','class','const',
+  'continue','default','do','double','else','enum','extends','final','finally','float',
+  'for','goto','if','implements','import','instanceof','int','interface','long','native',
+  'new','package','private','protected','public','return','short','static','strictfp',
+  'super','switch','synchronized','this','throw','throws','transient','try','void',
+  'volatile','while','_',
+])
+
+function validateAppId(appId) {
+  const problems = []
+  if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)*$/.test(appId)) {
+    problems.push('must be a dot-separated package name starting with a letter, containing only letters, numbers and dots')
+  } else {
+    const parts = appId.split('.')
+    for (const part of parts) {
+      if (JAVA_KEYWORDS.has(part.toLowerCase())) {
+        problems.push(`segment "${part}" is a Java keyword and cannot be used in a package name`)
+      }
+    }
+  }
+  return problems
+}
+
 const args = process.argv.slice(2)
 const get = (flag, def) => {
   const i = args.indexOf(flag)
@@ -14,6 +39,13 @@ const get = (flag, def) => {
 }
 const APP_ID = get('--app-id', 'com.example.mygame')
 const APP_NAME = get('--app-name', 'My Mobile Game')
+
+const idProblems = validateAppId(APP_ID)
+if (idProblems.length > 0) {
+  console.error(`[ERROR] Invalid app ID "${APP_ID}": ${idProblems.join('; ')}`)
+  console.error('Example: --app-id com.yourname.mygame')
+  process.exit(1)
+}
 
 const PROJECT_ROOT = process.cwd()
 
