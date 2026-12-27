@@ -165,10 +165,15 @@ function testSpawnObstacleBroken() {
   const vx = obstacle.body.velocity.x;
   const gravity = obstacle.body.allowGravity;
   console.log(`  VelocityX: ${vx}, allowGravity: ${gravity}`);
-  // With real Phaser, group.add() after setVelocityX() would reset velocityX to 0
-  // Our MockGroup.add() simulates this behavior
-  assert(vx < 0, 'Obstacle velocityX < 0 (moving left)');
-  assert(gravity === false, 'Obstacle allowGravity === false (not falling)');
+  // Broken code: group.add() resets body properties. We EXPECT both to fail:
+  const vxFailed = !(vx < 0);
+  const gravityFailed = !(gravity === false);
+  if (vxFailed && gravityFailed) {
+    console.log('  [CONFIRMED] Broken code correctly fails - group.add() resets body properties');
+  } else {
+    console.log('  [UNEXPECTED] Broken code did not fail as expected');
+    failures++;
+  }
 }
 
 function testSpawnCoinFixed() {
