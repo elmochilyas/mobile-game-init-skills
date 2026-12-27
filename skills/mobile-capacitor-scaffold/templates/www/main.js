@@ -211,11 +211,12 @@ class GameScene extends Phaser.Scene {
       h,
       0xf87171
     )
-    this.physics.add.existing(obstacle)
+    // Add to group FIRST, then set body properties — adding to a physics
+    // group resets body properties, so they must be set after.
+    this.obstacles.add(obstacle)
     obstacle.body.setAllowGravity(false)
     obstacle.body.setImmovable(true)
     obstacle.body.setVelocityX(-CONFIG.obstacleSpeed)
-    this.obstacles.add(obstacle)
 
     this.obstacles.children.iterate((obj) => {
       if (obj.x + obj.width / 2 < 0) {
@@ -228,11 +229,12 @@ class GameScene extends Phaser.Scene {
     if (this.gameOver) return
     const y = CONFIG.height - 120 - Math.random() * 100
     const coin = this.add.circle(CONFIG.width + 40, y, 8, 0xfacc15)
-    this.physics.add.existing(coin)
+    // Add to group FIRST, then set body properties — adding to a physics
+    // group resets body properties, so they must be set after.
+    this.coins.add(coin)
     coin.body.setAllowGravity(false)
     coin.body.setImmovable(true)
     coin.body.setVelocityX(-CONFIG.obstacleSpeed)
-    this.coins.add(coin)
 
     this.coins.children.iterate((obj) => {
       if (obj.x + obj.radius < 0) {

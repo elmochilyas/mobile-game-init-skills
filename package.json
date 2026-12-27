@@ -21,6 +21,8 @@
   },
   "homepage": "https://github.com/elmochilyas/mobile-game-init-skills#readme",
   "devDependencies": {
+    "jsdom": "^31.3.0",
+    "phaser": "^3.80.0",
     "ws": "^8.18.0"
   }
 }

@@ -112,3 +112,5 @@ jobs:
         run: node tests/test-coin-respawn.mjs
       - name: Run frame timing test
         run: node tests/test-frame-timing.mjs
+      - name: Run Phaser spawn test
+        run: node tests/test-phaser-spawn.mjs
