@@ -9,12 +9,61 @@ const CONFIG = {
   spawnInterval: 1400,
 }
 
+let audioCtx = null
+let audioUnlocked = false
+
+// --- Audio unlock (WebView requires user gesture before AudioContext works) ---
+const unlockAudio = () => {
+  if (audioUnlocked) return
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+  // Play an empty buffer to unlock
+  const buf = audioCtx.createBuffer(1, 1, 22050)
+  const src = audioCtx.createBufferSource()
+  src.buffer = buf
+  src.connect(audioCtx.destination)
+  src.start(0)
+  audioUnlocked = true
+}
+
+const playTone = (freq, type = 'square', duration = 0.05) => {
+  if (!audioUnlocked || !audioCtx) return
+  const osc = audioCtx.createOscillator()
+  const gain = audioCtx.createGain()
+  osc.type = type
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime)
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime)
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration)
+  osc.connect(gain)
+  gain.connect(audioCtx.destination)
+  osc.start()
+  osc.stop(audioCtx.currentTime + duration)
+}
+
+const playJumpSfx = () => playTone(440, 'square', 0.06)
+const playCoinSfx = () => playTone(880, 'sine', 0.08)
+const playDieSfx = () => playTone(150, 'sawtooth', 0.3)
+
+// --- Haptics (Vibration API) ---
+const vibrate = (pattern) => {
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    navigator.vibrate(pattern)
+  }
+}
+
+// --- Orientation lock ---
+const lockOrientation = () => {
+  if (typeof screen !== 'undefined' && screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('portrait').catch(() => {})
+  }
+}
+
 class BootScene extends Phaser.Scene {
   preload() {
     // No external assets — everything is drawn programmatically
   }
 
   create() {
+    lockOrientation()
     this.scene.start('GameScene')
   }
 }
@@ -63,10 +112,25 @@ class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.obstacles, this.hitObstacle, null, this)
     this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this)
 
-    // Input
-    this.input.on('pointerdown', () => this.jump())
-    this.input.keyboard.on('keydown-SPACE', () => this.jump())
-    this.input.keyboard.on('keydown-UP', () => this.jump())
+    // Input — unlock audio + haptics on first touch
+    this.input.on('pointerdown', () => {
+      unlockAudio()
+      playJumpSfx()
+      vibrate(10)
+      this.jump()
+    })
+    this.input.keyboard.on('keydown-SPACE', () => {
+      unlockAudio()
+      playJumpSfx()
+      vibrate(10)
+      this.jump()
+    })
+    this.input.keyboard.on('keydown-UP', () => {
+      unlockAudio()
+      playJumpSfx()
+      vibrate(10)
+      this.jump()
+    })
 
     // Spawn timer
     this.time.addEvent({
@@ -76,12 +140,11 @@ class GameScene extends Phaser.Scene {
       loop: true,
     })
 
-    // Initial obstacle
+    // Initial obstacle + coin
     this.spawnObstacle()
     this.spawnCoin()
 
     // Pause when app goes to background
-    this.scale.on('resize', () => this.resize())
     window.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.paused = true
@@ -103,12 +166,7 @@ class GameScene extends Phaser.Scene {
       })
     }
 
-    this.resize()
-  }
-
-  resize() {
-    if (!this.scale) return
-    // Phaser handles canvas scaling automatically
+    this.updateScore()
   }
 
   jump() {
@@ -142,7 +200,6 @@ class GameScene extends Phaser.Scene {
     obstacle.body.setVelocityX(-CONFIG.obstacleSpeed)
     this.obstacles.add(obstacle)
 
-    // Cleanup off-screen obstacles
     this.obstacles.children.iterate((obj) => {
       if (obj.x + obj.width / 2 < 0) {
         obj.destroy()
@@ -171,6 +228,8 @@ class GameScene extends Phaser.Scene {
     coin.destroy()
     this.score += 10
     this.updateScore()
+    playCoinSfx()
+    vibrate(20)
     // Spawn next coin after a delay
     this.time.delayedCall(800, () => this.spawnCoin())
   }
@@ -184,6 +243,8 @@ class GameScene extends Phaser.Scene {
       tint: 0xff0000,
       duration: 200,
     })
+    playDieSfx()
+    vibrate([50, 100, 50])
     // Save best score
     const best = localStorage.getItem('mygame-best') || 0
     if (this.score > best) {
@@ -244,7 +305,7 @@ class GameScene extends Phaser.Scene {
     }
 
     // Gradually speed up
-    if (Math.floor(this.score / 100) % 5 === 0 && this.score > 0) {
+    if (this.score > 0 && Math.floor(this.score / 100) % 5 === 0) {
       CONFIG.obstacleSpeed = 220 + (this.score / 100) * 10
     }
   }
