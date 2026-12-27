@@ -30,6 +30,8 @@ This runs `skills/mobile-game-init/init.mjs`, which handles everything:
 
 All steps are idempotent — safe to re-run.
 
+All steps are idempotent — safe to re-run.
+
 ## When to use
 
 Starting or working on a mobile game project with Capacitor + web tech. Use this as the entry point for any mobile game dev task in this workspace.

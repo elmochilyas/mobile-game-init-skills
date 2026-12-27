@@ -9,6 +9,9 @@
 // Usage:
 //   node scripts/collect-frame-timing.mjs ws://localhost:9222/devtools/page/<id> [--duration 15] [--target-fps 60]
 //
+// To forward the WebView devtools port for an app:
+//   adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof com.example.mygame | tr -d '\r')
+//
 // Requires Node 24+ (global WebSocket). No npm install needed.
 
 const [url] = process.argv.slice(2)

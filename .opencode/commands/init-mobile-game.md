@@ -17,8 +17,18 @@ One-command setup for a Capacitor mobile game.
 
 Your agent will load `mobile-game-router`, then run:
 
+**If installed locally** (skill pack in your project):
 ```sh
 node skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+```
+
+**If installed globally** (via `npx skills add -g`):
+```sh
+# Linux/macOS:
+node ~/.agents/skills/elmochilyas/mobile-game-init-skills/skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+
+# Windows:
+node %USERPROFILE%\.agents\skills\elmochilyas\mobile-game-init-skills\skills\mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
 ```
 
 ## What it does (all steps idempotent)

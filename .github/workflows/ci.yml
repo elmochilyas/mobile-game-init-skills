@@ -64,13 +64,20 @@ jobs:
         with:
           cmdline-tools-version: latest
           accept-android-sdk-licenses: true
-      - name: Checkout skill pack
-        uses: actions/checkout@v4
-      - name: Create empty test folder and copy mobile-game-init skill
+      - name: Install skill pack globally
+        run: npx skills add elmochilyas/mobile-game-init-skills -g -y
+      - name: Find installed skill pack path
+        id: skill-path
+        run: |
+          SKILL_PATH=$(npx skills path mobile-game-init-skills)
+          echo "SKILL_PATH=$SKILL_PATH" >> $GITHUB_OUTPUT
+      - name: Create empty test folder and copy init.mjs + templates
         run: |
           rm -rf /tmp/init-test && mkdir -p /tmp/init-test
-          cp -r skills/mobile-game-init/. /tmp/init-test/
+          cp "${{ steps.skill-path.outputs.SKILL_PATH }}/skills/mobile-game-init/init.mjs" /tmp/init-test/
+          cp -r "${{ steps.skill-path.outputs.SKILL_PATH }}/skills/mobile-capacitor-scaffold/templates/" /tmp/init-test/templates/
           ls -la /tmp/init-test/
+          ls -la /tmp/init-test/templates/
       - name: Run init.mjs (first time)
         env:
           JAVA_HOME: ${{ env.JAVA_HOME }}

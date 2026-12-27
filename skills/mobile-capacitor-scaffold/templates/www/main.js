@@ -338,6 +338,13 @@ class GameScene extends Phaser.Scene {
     if (!this.gameOver && !this.paused && !this.coinTimer && this.coins.children.size === 0) {
       this.spawnCoin()
     }
+
+    // Destroy off-screen coins so a new one can spawn
+    this.coins.children.iterate((obj) => {
+      if (obj.x + obj.radius < 0) {
+        obj.destroy()
+      }
+    })
   }
 }
 

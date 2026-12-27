@@ -26,7 +26,8 @@ const get = (flag, def) => {
   const i = args.indexOf(flag)
   return i !== -1 && i + 1 < args.length ? args[i + 1] : def
 }
-const TEMPLATES_DIR = resolve(get('--templates', join(SCRIPT_DIR, 'templates')))
+// Single copy of templates lives in mobile-capacitor-scaffold/templates/
+const TEMPLATES_DIR = resolve(get('--templates', join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates')))
 const APP_ID = get('--app-id', 'com.example.mygame')
 const APP_NAME = get('--app-name', 'My Mobile Game')
 const PROJECT_ROOT = resolve(get('--project', process.cwd()))
@@ -212,15 +213,39 @@ function installOnDevice() {
     devices = ''
   }
   const lines = devices.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('List of devices'))
-  const connected = lines.length > 0
-  if (!connected) {
-    warn('No Android device found (adb devices empty)')
+
+  let authorizedDevice = null
+  for (const line of lines) {
+    const [serial, state] = line.split(/\s+/)
+    if (state === 'device') {
+      authorizedDevice = serial
+      break
+    } else if (state === 'unauthorized') {
+      warn(`Device ${serial} is unauthorized — authorize it on the phone, then re-run`)
+    } else if (state === 'offline') {
+      warn(`Device ${serial} is offline — check USB connection, then re-run`)
+    } else {
+      warn(`Device ${serial} has unknown state "${state}" — ignoring`)
+    }
+  }
+
+  if (!authorizedDevice) {
+    warn('No authorized Android device found (all devices unauthorized/offline or none connected)')
     log('  APK is built at android/app/build/outputs/apk/debug/app-debug.apk')
-    log('  Plug in a phone with USB debugging, then run: npm run test:device')
+    log('  Plug in a phone with USB debugging, authorize the computer, then run: npm run test:device')
     return
   }
-  run('npm run test:device', { ignoreErrors: true })
-  ok('APK installed on device (or skipped if no device connected)')
+
+  log(`Installing APK on authorized device ${authorizedDevice}...`)
+  const installResult = run(`adb -s ${authorizedDevice} install -r android/app/build/outputs/apk/debug/app-debug.apk 2>&1`, { ignoreErrors: true })
+  if (installResult === null || installResult.includes('Failure') || installResult.includes('ERROR')) {
+    err(`adb install failed on device ${authorizedDevice}`)
+    err(`  Output: ${installResult || '(no output)'}`)
+    log('  APK is at android/app/build/outputs/apk/debug/app-debug.apk')
+    log('  Install manually with: adb -s ' + authorizedDevice + ' install -r android/app/build/outputs/apk/debug/app-debug.apk')
+    return
+  }
+  ok(`APK installed on device ${authorizedDevice}`)
 }
 
 // ============================================================

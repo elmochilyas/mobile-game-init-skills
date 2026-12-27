@@ -22,10 +22,15 @@ After `mobile-device-test` has the app installed and running on a physical Andro
 
 ### 1. Enable WebView debugging and forward the port
 
-On your Android phone, enable **USB debugging** and **WebView debugging** (Developer options → WebView debugging). Plug in the phone and forward the Chrome debugging port:
+On your Android phone, enable **USB debugging** and **WebView debugging** (Developer options → WebView debugging). Plug in the phone and find the app's process ID, then forward the WebView devtools port:
 
 ```sh
-adb forward tcp:9222 localabstract:chrome_devtools_remote
+# Get the app's PID (replace com.example.mygame with your appId)
+PID=$(adb shell pidof com.example.mygame | tr -d '\r')
+echo "PID: $PID"
+
+# Forward the WebView devtools port for this specific app
+adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 ```
 
 On your computer, open Chrome and go to:

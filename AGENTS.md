@@ -11,10 +11,20 @@ Say any of these:
 - "create a mobile game"
 - "new mobile game"
 
-Load `mobile-game-router`, then run `skills/mobile-game-init/init.mjs`:
+Load `mobile-game-router`, then run `mobile-game-init/init.mjs`:
 
+**If installed locally** (skill pack in your project):
 ```sh
 node skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+```
+
+**If installed globally** (via `npx skills add -g`):
+```sh
+# Linux/macOS:
+node ~/.agents/skills/elmochilyas/mobile-game-init-skills/skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+
+# Windows:
+node %USERPROFILE%\.agents\skills\elmochilyas\mobile-game-init-skills\skills\mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
 ```
 
 It checks tools, scaffolds templates, installs dependencies, adds Android, builds the debug APK, and installs on a connected phone. All steps are idempotent — safe to re-run.
