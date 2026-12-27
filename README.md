@@ -24,7 +24,7 @@ npx skills add elmochilyas/mobile-game-init-skills -g -y
 
 ### 2. Add the router to your new project
 
-In your empty game folder, create `AGENTS.md`:
+In your empty game folder, create `AGENTS.md` (or copy it from the scaffold templates):
 
 ```markdown
 # My Mobile Game — agent notes
@@ -32,21 +32,22 @@ In your empty game folder, create `AGENTS.md`:
 For any mobile game development task, load the `mobile-game-router` skill first and follow the skill it points to.
 ```
 
-### 3. Run the onboarding
+### 3. Run the one-command setup
 
-Open your agent and ask:
+Type `/init-mobile-game` in your agent chat, or say:
 
-> "set up my machine for mobile game dev"
+> "set up my mobile game"
 
-The router will guide you through:
-1. **Environment** — Node 24+, JDK 21, Android SDK 37
-2. **Scaffold** — Capacitor project + Vite + Phaser game shell
+This runs the full onboarding automatically:
+
+1. **Environment** — Node 24+, JDK 21, Android SDK 37 (checked, not auto-installed)
+2. **Scaffold** — Capacitor project + Vite + Phaser game shell (placeholders replaced)
 3. **Build** — debug APK (`npm run build:android`)
-4. **Test** — `adb install` to your phone (`npm run test:device`)
-5. **Assets** — Blender → optimized glTF → `www/assets/`
-6. **Performance** — profile FPS on device, fix bottlenecks
-7. **Frame timing** — pass/fail vs target FPS over `adb`
-8. **Publish prep** — signing, versioning, store metadata *(optional)*
+4. **Test** — `adb install` to your phone (`npm run test:device`; skipped gracefully if no phone)
+5. **Assets** — Blender → optimized glTF → `www/assets/` (optional)
+6. **Performance** — profile FPS on device, fix bottlenecks (optional)
+7. **Frame timing** — pass/fail vs target FPS over `adb` (optional)
+8. **Publish prep** — signing, versioning, store metadata *(optional, opt-in)*
 
 ## Skill reference
 
@@ -128,7 +129,7 @@ Then add to your project's `AGENTS.md`:
 For any mobile game development task, load the `mobile-game-router` skill first.
 ```
 
-Start a new chat and say *"set up my machine for mobile game dev."*
+Start a new chat and say *"set up my mobile game."* Or, in OpenCode, type `/init-mobile-game` to run the one-command setup.
 
 ## License
 
