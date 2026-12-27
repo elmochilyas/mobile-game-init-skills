@@ -1,11 +1,11 @@
 ---
 name: mobile-frame-timing
-description: "Collect frame timing over adb from a running WebView and report pass/fail against a stated target FPS. Uses Chrome DevTools Protocol via Chrome on desktop connected to the Android WebView. Requires mobile-device-test to have the app installed and running."
+description: "Collect real frame timing from a running WebView over the Chrome DevTools Protocol and report pass/fail against a target FPS. Requires mobile-device-test to have the app installed and running."
 ---
 
 # mobile-frame-timing
 
-Collect frame timing over `adb` from a running WebView and report pass/fail against a stated target FPS (default 60).
+Collect real frame timing from a running WebView over the Chrome DevTools Protocol (CDP) and report pass/fail against a target FPS (default 60).
 
 ## When to use
 
@@ -14,8 +14,9 @@ After `mobile-device-test` has the app installed and running on a physical Andro
 ## Requirements
 
 - Android phone connected via USB (`adb devices` works)
-- Chrome desktop (for remote debugging protocol access to the WebView)
+- Chrome desktop (for remote debugging protocol access to the Android WebView)
 - App installed and running on the device
+- Node 24+ (global WebSocket — no `npm install` needed)
 
 ## Steps
 
@@ -27,114 +28,54 @@ On your computer, open Chrome and go to:
 chrome://inspect/#devices
 ```
 
-Click **Inspect** on your device's WebView. Note the **page title** (e.g. your app name) and the **devtoolsFrontendUrl** or the WebSocket debugger URL.
+Click **Inspect** on your device's WebView. Copy the **WebSocket debugger URL** (`webSocketDebuggerUrl`), e.g. `ws://localhost:9222/devtools/page/<id>`.
 
-### 2. Get the WebSocket debugger URL
-
-```sh
-adb forward localabstract:devtools_frontend localabstract:devtools_frontend
-```
-
-Or find the WebSocket URL via:
+Tip: list all targets with
 
 ```sh
-curl -s http://localhost:9222/json | python3 -c "
-import sys,json
-targets=json.load(sys.stdin)
-for t in targets:
-    if t.get('type') in ('page','webview'):
-        print(t['title'], '->', t['webSocketDebuggerUrl'])
+curl -s http://localhost:9222/json | node -e "
+let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{
+JSON.parse(d).forEach(t=>{if(t.type==='page'||t.type==='webview')console.log(t.title+' -> '+t.webSocketDebuggerUrl)})
+})
 "
 ```
 
-### 3. Collect frame timing
+### 2. Collect frame timing
 
-Save the frame timing collector as `scripts/collect-frame-timing.mjs` in your project (template below). Run it against the WebSocket URL:
+Save the collector as `scripts/collect-frame-timing.mjs` in your project (template in `skills/mobile-frame-timing/templates/`). Run it against the WebSocket URL:
 
 ```sh
 node scripts/collect-frame-timing.mjs ws://localhost:9222/devtools/page/<id> --duration 15 --target-fps 60
 ```
 
-The script connects via Chrome DevTools Protocol, enables Performance domain, records frame timestamps over the duration, and reports:
+The script connects via CDP, uses `Runtime.evaluate` to install a `requestAnimationFrame` sampler inside the page (so it measures **real frame deltas**, not DevTools metrics that often skip canvas games), then reports:
 
-- Average FPS
-- 95th percentile frame time
-- Pass/fail vs target (pass if p95 frame time <= 1000/targetFps)
+- Frames measured
+- Average frame time and implied FPS
+- p95 frame time vs the frame budget (1000 / targetFps)
+- Pass/fail verdict (pass if p95 <= budget)
 
-### 4. Interpret results
+### 3. Interpret results
 
-- **PASS**: p95 frame time within target — game meets the frame budget
-- **FAIL**: p95 exceeds target — profile with `mobile-performance` and reduce draw calls / triangles / texture size
+- **PASS**: p95 frame time within budget — game meets the frame target
+- **FAIL**: p95 exceeds budget — profile with `mobile-performance` and reduce draw calls / triangles / texture size
+- **FAIL: no frame samples collected**: the sampler didn't run — confirm the game is visible/active and Chrome is attached to the right WebView
 
 ## Template script
 
-Save this as `scripts/collect-frame-timing.mjs`:
+Save this as `scripts/collect-frame-timing.mjs` in your project:
 
 ```js
-import { WebSocket } from 'ws'
-
-const [url] = process.argv.slice(2)
-const duration = Number(process.argv.find(a => a.startsWith('--duration='))?.split('=')[1]) || 15
-const targetFps = Number(process.argv.find(a => a.startsWith('--target-fps='))?.split('=')[1]) || 60
-const frameBudgetMs = 1000 / targetFps
-
-const ws = new WebSocket(url)
-let frameTimes = []
-let nextId = 1
-let started = false
-
-const send = (method, params = {}) => {
-  const id = nextId++
-  return new Promise((resolve) => {
-    ws.send(JSON.stringify({ id, method, params }))
-    const handler = (msg) => {
-      const data = JSON.parse(msg.data)
-      if (data.id === id) resolve(data.result)
-    }
-    ws.once('message', handler)
-  })
-}
-
-ws.on('open', async () => {
-  await send('Performance.enable')
-  await send('Performance.start')
-  started = true
-  setTimeout(() => {
-    ws.close()
-  }, duration * 1000)
-})
-
-ws.on('message', (raw) => {
-  if (!started) return
-  const msg = JSON.parse(raw.data)
-  if (msg.method === 'Performance.metrics') {
-    for (const m of msg.params.metrics) {
-      if (m.name === 'Timestamp' || m.name === 'FrameTime') continue
-      // Collect frame-related metrics
-    }
-  }
-})
-
-ws.on('close', () => {
-  const avg = frameTimes.length ? (frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length).toFixed(2) : 'N/A'
-  const sorted = [...frameTimes].sort((a, b) => a - b)
-  const p95 = sorted.length ? sorted[Math.floor(sorted.length * 0.95)].toFixed(2) : 'N/A'
-  const pass = sorted.length && p95 <= frameBudgetMs
-  console.log(`Frames: ${frameTimes.length}`)
-  console.log(`Avg frame time: ${avg} ms`)
-  console.log(`p95 frame time: ${p95} ms (budget: ${frameBudgetMs.toFixed(2)} ms for ${targetFps} fps)`)
-  console.log(pass ? 'PASS' : 'FAIL')
-  process.exit(pass ? 0 : 1)
-})
+// See skills/mobile-frame-timing/templates/collect-frame-timing.mjs
 ```
 
-> Requires `npm install ws` in your project.
+> Node 24+ provides a global `WebSocket`, so no `npm install ws` is required.
 
 ## Output
 
 - Pass/fail verdict against target FPS
-- Average and p95 frame time in ms
-- Exit code 0 (pass) or 1 (fail) for CI use
+- Average and p95 frame time in ms, implied FPS
+- Exit code 0 (pass) or 1 (fail) for CI use; clear message when no samples
 
 ## Next
 

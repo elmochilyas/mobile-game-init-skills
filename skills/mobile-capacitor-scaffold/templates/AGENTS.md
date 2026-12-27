@@ -5,9 +5,10 @@ For any mobile game development task, load the `mobile-game-router` skill first 
 Local build & test only (no publishing unless you call `mobile-publish-prep`):
 
 - Verify env: `npm run check:tools`
+- Replace placeholders: `npm run scaffold -- --app-id {{APP_ID}} --app-name "{{APP_NAME}}"`
 - Build web + sync + debug APK: `npm run build:android`
 - Install on phone: `npm run test:device`
-- Env: JDK 21 at `%LOCALAPPDATA%\Java\jdk-21` (Windows) or `$JAVA_HOME` (Mac/Linux), Android SDK at `%LOCALAPPDATA%\Android\Sdk` (Windows) or `$ANDROID_HOME` (Mac/Linux)
+- Env: JDK 21 (`JAVA_HOME`), Android SDK 37 (`ANDROID_HOME`)
 
 App ID: {{APP_ID}}
 Web dir: dist/

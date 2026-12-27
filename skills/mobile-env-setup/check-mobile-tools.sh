@@ -52,7 +52,7 @@ echo ""
 echo "-- SDK packages --"
 if command -v sdkmanager >/dev/null 2>&1; then
     pkgs=$(sdkmanager --list_installed 2>&1) || true
-    for pkg in "platform-tools" "platforms;android-34" "build-tools;34.0.0"; do
+    for pkg in "platform-tools" "platforms;android-37" "build-tools;37.0.0"; do
         if echo "$pkgs" | grep -qF "$pkg"; then
             echo "[OK]      SDK $pkg installed"
         else

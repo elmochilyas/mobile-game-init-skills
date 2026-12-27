@@ -39,7 +39,7 @@ Open your agent and ask:
 > "set up my machine for mobile game dev"
 
 The router will guide you through:
-1. **Environment** — Node 24+, JDK 21, Android SDK 34
+1. **Environment** — Node 24+, JDK 21, Android SDK 37
 2. **Scaffold** — Capacitor project + Vite + Phaser game shell
 3. **Build** — debug APK (`npm run build:android`)
 4. **Test** — `adb install` to your phone (`npm run test:device`)
@@ -53,7 +53,7 @@ The router will guide you through:
 | Skill | Purpose | When to run |
 |---|---|---|
 | `mobile-game-router` | Entry point — picks the right next skill | Always first |
-| `mobile-env-setup` | Install Node 24+, JDK 21, Android SDK 34 | Fresh machine |
+| `mobile-env-setup` | Install Node 24+, JDK 21, Android SDK 37 | Fresh machine |
 | `mobile-capacitor-scaffold` | Capacitor project + Vite + Phaser game shell | New game |
 | `mobile-android-build` | Build debug APK / release AAB-APK | After code changes |
 | `mobile-device-test` | Install APK on phone + verify | Before shipping |
@@ -79,28 +79,32 @@ Copy these from `skills/mobile-capacitor-scaffold/templates/` into your new proj
 
 ## Verification scripts
 
-Run anytime to confirm your machine is ready (verified versions, not just command existence):
+Run anytime to confirm your machine is ready (verified versions, not just command existence). The checker is cross-platform Node, so it works on Windows, macOS and Linux:
 
-**Windows (PowerShell):**
+Inside a scaffolded project:
 
-```powershell
-.\skills\mobile-env-setup\check-mobile-tools.ps1
+```sh
+node scripts/check-mobile-tools.js
 ```
 
-**macOS / Linux:**
+Or from the skill pack itself:
 
-```bash
+```sh
+# Windows (PowerShell)
+.\skills\mobile-env-setup\check-mobile-tools.ps1
+
+# macOS / Linux
 chmod +x skills/mobile-env-setup/check-mobile-tools.sh
 ./skills/mobile-env-setup/check-mobile-tools.sh
 ```
 
-Checks: Node 24+, npm, Git, JDK 21, adb, sdkmanager, SDK packages (platform-tools, android-34, build-tools 34.0.0).
+Checks: Node 24+, npm, Git, JDK 21, adb, sdkmanager, SDK packages (platform-tools, android-37, build-tools 37.0.0).
 
 ## Requirements
 
 - **Node.js 24+** (LTS from https://nodejs.org — required by @capacitor/cli 9.2.1)
 - **JDK 21** (Temurin/Eclipse Adoptium — Capacitor 9 needs 21)
-- **Android SDK** command-line tools (`platform-tools`, `platforms;android-34`, `build-tools;34.0.0`)
+- **Android SDK** command-line tools (`platform-tools`, `platforms;android-37`, `build-tools;37.0.0`)
 - **Android phone** with USB debugging enabled (for `adb install` and testing)
 
 > iOS builds require a Mac with Xcode. This skill pack focuses on Android; iOS scaffolding is generated but building/signing needs macOS.

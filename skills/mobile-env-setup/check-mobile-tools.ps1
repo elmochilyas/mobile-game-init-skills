@@ -49,7 +49,7 @@ Write-Host ""
 Write-Host "-- SDK packages --" -ForegroundColor Cyan
 if (Get-Command sdkmanager -ErrorAction SilentlyContinue) {
     $pkgs = & sdkmanager --list_installed 2>&1 | Out-String
-    foreach ($pkg in @("platform-tools", "platforms;android-34", "build-tools;34.0.0")) {
+    foreach ($pkg in @("platform-tools", "platforms;android-37", "build-tools;37.0.0")) {
         if ($pkgs -match [regex]::Escape($pkg)) {
             Write-Host "[OK]      SDK $pkg installed" -ForegroundColor Green
         } else {

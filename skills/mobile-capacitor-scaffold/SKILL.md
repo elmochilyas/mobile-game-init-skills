@@ -5,7 +5,7 @@ description: "Scaffold a new Capacitor mobile game project from templates: Vite 
 
 # mobile-capacitor-scaffold
 
-Scaffold a new Capacitor mobile game project with a Vite + Three.js web game shell.
+Scaffold a new Capacitor mobile game project with a Vite + Phaser web game shell.
 
 ## When to use
 
@@ -45,7 +45,7 @@ Copy-Item -Recurse -Force "path\to\mobile-game-init-skills\skills\mobile-capacit
 npm install
 ```
 
-This installs `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios`, `vite`, and `three`.
+This installs `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios`, `@capacitor/app`, `vite`, and `phaser`.
 
 ### 4. Configure app ID and name
 
@@ -63,13 +63,7 @@ Edit `capacitor.config.json` and replace the placeholders:
 - `appName` — display name for the app icon
 - `webDir` — must be `"dist"` (the Vite build output)
 
-### 5. Initialize Capacitor
-
-```sh
-npx cap init
-```
-
-### 6. Add native platforms
+### 5. Add native platforms
 
 ```sh
 npx cap add android
@@ -106,9 +100,9 @@ This runs Vite to build `www/` → `dist/`, then copies `dist/` into the native 
 | `npm run dev` | Start Vite dev server on localhost:5173 |
 | `npm run build` | Build `www/` to `dist/` with Vite |
 | `npm run sync:android` | `npx cap sync android` |
-| `npm run build:android` | `npm run build` + `npx cap sync android` + `./gradlew assembleDebug` |
+| `npm run build:android` | `npm run build` + `npx cap sync android` + Gradle debug APK (Windows, macOS, Linux) |
 | `npm run test:device` | `adb install -r` the debug APK |
-| `npm run check:tools` | Run the mobile-env-setup version checker |
+| `npm run check:tools` | Cross-platform Node version checker (Node 24+, JDK 21, Android SDK 37) |
 
 ## Next
 

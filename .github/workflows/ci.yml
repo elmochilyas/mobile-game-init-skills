@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '24'
+  JAVA_VERSION: '21'
+  ANDROID_API: '37'
+  ANDROID_BUILD_TOOLS: '37.0.0'
+
+jobs:
+  # 1. Every skill in the pack must be discoverable via `npx skills add --list`
+  discover:
+    name: Discover all skills
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: List skills from the pack
+        id: list
+        run: |
+          output=$(npx -y skills add elmochilyas/mobile-game-init-skills --list)
+          echo "$output"
+          echo "list<<EOF" >> $GITHUB_OUTPUT
+          echo "$output" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+      - name: Assert all 9 skills are discovered
+        run: |
+          output="${{ steps.list.outputs.list }}"
+          for s in mobile-game-router mobile-env-setup mobile-capacitor-scaffold mobile-android-build mobile-device-test mobile-asset-pipeline mobile-performance mobile-frame-timing mobile-publish-prep; do
+            echo "$output" | grep -q "$s" || { echo "MISSING skill: $s"; exit 1; }
+          done
+          echo "All 9 skills discovered"
+
+  # 2. Fresh scaffold from templates must install and build (web only)
+  scaffold:
+    name: Fresh scaffold + Vite build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout skill pack
+        uses: actions/checkout@v4
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Create fresh scaffold from templates
+        run: |
+          rm -rf /tmp/ci-scaffold && mkdir -p /tmp/ci-scaffold
+          cp -r skills/mobile-capacitor-scaffold/templates/. /tmp/ci-scaffold/
+          cd /tmp/ci-scaffold
+          # Replace all placeholders (dotfiles included via cp -r)
+          node scripts/scaffold.js --app-id com.ci.mygame --app-name "CI Test Game"
+      - name: Install dependencies
+        run: |
+          cd /tmp/ci-scaffold && npm install
+      - name: Build web assets (Vite)
+        run: |
+          cd /tmp/ci-scaffold && npm run build
+      - name: Verify dist output exists
+        run: |
+          test -f /tmp/ci-scaffold/dist/index.html && echo "dist/index.html OK"
+
+  # 3. Fresh scaffold must produce a debug APK (Android SDK ${{ env.ANDROID_API }})
+  apk:
+    name: Fresh scaffold + debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout skill pack
+        uses: actions/checkout@v4
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Set up Android SDK ${{ env.ANDROID_API }}
+        uses: android-actions/setup-android@v4
+        with:
+          api-level: ${{ env.ANDROID_API }}
+          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+          platform-tools: true
+          cmdline-tools: latest
+      - name: Create fresh scaffold from templates
+        run: |
+          rm -rf /tmp/ci-scaffold && mkdir -p /tmp/ci-scaffold
+          cp -r skills/mobile-capacitor-scaffold/templates/. /tmp/ci-scaffold/
+          cd /tmp/ci-scaffold
+          node scripts/scaffold.js --app-id com.ci.mygame --app-name "CI Test Game"
+      - name: Install dependencies
+        run: |
+          cd /tmp/ci-scaffold && npm install
+      - name: Add Android platform
+        run: |
+          cd /tmp/ci-scaffold && npx cap add android
+      - name: Build debug APK
+        run: |
+          cd /tmp/ci-scaffold && npm run build:android
+      - name: Verify debug APK exists
+        run: |
+          test -f /tmp/ci-scaffold/android/app/build/outputs/apk/debug/app-debug.apk && echo "app-debug.apk OK"

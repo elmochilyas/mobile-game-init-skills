@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { App } from '@capacitor/app'
 
 const CONFIG = {
   width: 360,
@@ -80,6 +81,7 @@ class GameScene extends Phaser.Scene {
     this.lastFrameTime = 0
     this.frameCount = 0
     this.fps = 0
+    this.coinTimer = null
 
     // Background
     this.add.rectangle(0, 0, CONFIG.width, CONFIG.height, 0x0f172a).setOrigin(0)
@@ -90,11 +92,10 @@ class GameScene extends Phaser.Scene {
     this.ground.body.setAllowGravity(false)
     this.ground.body.setImmovable(true)
 
-    // Player
+    // Player — gravity comes from the world physics config (set once), not per-body
     this.player = this.add.rectangle(60, CONFIG.height - 112, 32, 32, 0x38bdf8)
     this.physics.add.existing(this.player)
     this.player.body.setCollideWorldBounds(true)
-    this.player.body.setGravityY(CONFIG.gravity)
     this.player.body.setBounce(0)
     this.player.jumps = 0
     this.player.maxJumps = 2
@@ -112,25 +113,24 @@ class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.obstacles, this.hitObstacle, null, this)
     this.physics.add.overlap(this.player, this.coins, this.collectCoin, null, this)
 
-    // Input — unlock audio + haptics on first touch
-    this.input.on('pointerdown', () => {
+    // Input — unlock audio on first touch, then jump / resume / restart
+    const handleInput = () => {
       unlockAudio()
+      if (this.gameOver) {
+        this.restart()
+        return
+      }
+      if (this.paused) {
+        this.resumeGame()
+        return
+      }
       playJumpSfx()
       vibrate(10)
       this.jump()
-    })
-    this.input.keyboard.on('keydown-SPACE', () => {
-      unlockAudio()
-      playJumpSfx()
-      vibrate(10)
-      this.jump()
-    })
-    this.input.keyboard.on('keydown-UP', () => {
-      unlockAudio()
-      playJumpSfx()
-      vibrate(10)
-      this.jump()
-    })
+    }
+    this.input.on('pointerdown', handleInput)
+    this.input.keyboard.on('keydown-SPACE', handleInput)
+    this.input.keyboard.on('keydown-UP', handleInput)
 
     // Spawn timer
     this.time.addEvent({
@@ -144,26 +144,26 @@ class GameScene extends Phaser.Scene {
     this.spawnObstacle()
     this.spawnCoin()
 
-    // Pause when app goes to background
+    // Pause when app goes to background, resume when it comes back
     window.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        this.paused = true
-        this.physics.pause()
+        this.pauseGame()
       } else {
-        this.paused = false
-        this.physics.resume()
+        this.resumeGame()
       }
     })
 
-    // Android back button
-    if (window.Capacitor) {
-      window.Capacitor.Plugins.App.addListener('backButton', () => {
+    // Android back button (@capacitor/app)
+    try {
+      App.addListener('backButton', () => {
         if (this.gameOver) {
           this.restart()
         } else {
           this.pauseGame()
         }
       })
+    } catch (e) {
+      // Capacitor not available (plain web dev) — back button not applicable
     }
 
     this.updateScore()
@@ -182,6 +182,22 @@ class GameScene extends Phaser.Scene {
         yoyo: true,
       })
     }
+  }
+
+  resumeGame() {
+    if (this.gameOver) return
+    this.paused = false
+    this.physics.resume()
+    const hint = document.getElementById('hint')
+    if (hint) hint.textContent = 'Tap to jump'
+  }
+
+  pauseGame() {
+    if (this.gameOver) return
+    this.paused = true
+    this.physics.pause()
+    const hint = document.getElementById('hint')
+    if (hint) hint.textContent = 'Paused — tap to resume'
   }
 
   spawnObstacle() {
@@ -230,21 +246,30 @@ class GameScene extends Phaser.Scene {
     this.updateScore()
     playCoinSfx()
     vibrate(20)
-    // Spawn next coin after a delay
-    this.time.delayedCall(800, () => this.spawnCoin())
+    // Respawn a coin after a delay (only one coin at a time)
+    if (this.coinTimer) {
+      this.coinTimer.destroy()
+      this.coinTimer = null
+    }
+    this.coinTimer = this.time.delayedCall(800, () => {
+      this.coinTimer = null
+      this.spawnCoin()
+    })
   }
 
   hitObstacle() {
     if (this.gameOver) return
     this.gameOver = true
     this.physics.pause()
-    this.tweens.add({
-      targets: this.player,
-      tint: 0xff0000,
-      duration: 200,
-    })
+    // Flash red on game over (setFillStyle, not tint — Rectangle.clearTint is unreliable)
+    this.player.setFillStyle(0xff0000)
     playDieSfx()
     vibrate([50, 100, 50])
+    // Stop any pending coin respawn
+    if (this.coinTimer) {
+      this.coinTimer.destroy()
+      this.coinTimer = null
+    }
     // Save best score
     const best = localStorage.getItem('mygame-best') || 0
     if (this.score > best) {
@@ -268,27 +293,25 @@ class GameScene extends Phaser.Scene {
 
   restart() {
     this.gameOver = false
+    this.paused = false
     this.score = 0
     this.updateScore()
     this.player.body.reset(60, CONFIG.height - 112)
     this.player.body.setVelocityY(0)
     this.player.jumps = 0
-    this.player.clearTint()
+    // Restore original player colour (replaces clearTint which crashes on Rectangle)
+    this.player.setFillStyle(0x38bdf8)
     this.obstacles.clear(true, true)
     this.coins.clear(true, true)
+    if (this.coinTimer) {
+      this.coinTimer.destroy()
+      this.coinTimer = null
+    }
     this.spawnObstacle()
     this.spawnCoin()
     this.physics.resume()
     const hint = document.getElementById('hint')
     if (hint) hint.textContent = 'Tap to jump'
-  }
-
-  pauseGame() {
-    if (this.gameOver) return
-    this.paused = true
-    this.physics.pause()
-    const hint = document.getElementById('hint')
-    if (hint) hint.textContent = 'Paused — tap to resume'
   }
 
   update(time, delta) {

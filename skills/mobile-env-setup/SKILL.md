@@ -1,6 +1,6 @@
 ---
 name: mobile-env-setup
-description: "Install and verify the mobile game development environment: Node 24+, JDK 21, Android SDK command-line tools (platform-tools, platform 34, build-tools 34.0.0). Use once per machine or when the env checker reports missing tools."
+description: "Install and verify the mobile game development environment: Node 24+, JDK 21, Android SDK command-line tools (platform-tools, platform 37, build-tools 37.0.0). Use once per machine or when the env checker reports missing tools."
 ---
 
 # mobile-env-setup
@@ -87,7 +87,7 @@ export ANDROID_HOME=<your android sdk path>
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
 yes | sdkmanager --licenses
-sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 ```
 
 ### 4. Verify
@@ -96,7 +96,7 @@ sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 node --version           # v24.x or higher
 java -version            # openjdk 21.x
 adb version              # Android Debug Bridge 1.0.x
-sdkmanager --list_installed | grep -E "platform-tools|platforms;android-34|build-tools;34.0.0"
+sdkmanager --list_installed | grep -E "platform-tools|platforms;android-37|build-tools;37.0.0"
 npx cap --version        # 9.x (after npm install @capacitor/cli)
 ```
 
@@ -106,7 +106,7 @@ If `npx cap` is not found yet, install it in the project folder first (see `mobi
 
 - `JAVA_HOME` pointing to JDK 21
 - `ANDROID_HOME` pointing to Android SDK
-- `platform-tools`, `platforms;android-34`, `build-tools;34.0.0` installed
+- `platform-tools`, `platforms;android-37`, `build-tools;37.0.0` installed
 - `adb` and `sdkmanager` on PATH
 
 ## Next
