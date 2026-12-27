@@ -230,16 +230,10 @@ function disableAarMetadata() {
     ok('checkDebugAarMetadata already configured')
     return
   }
-  // Insert task disable before the last closing brace of android {}
-  const lines = content.split('\n')
-  const insertLine = lines.findLastIndex(l => l.trim() === '}')
-  if (insertLine !== -1) {
-    lines.splice(insertLine, 0, '    tasks.named(\'checkDebugAarMetadata\') { enabled = false }')
-    writeFileSync(bg, lines.join('\n'), 'utf8')
-    ok('checkDebugAarMetadata disabled')
-  } else {
-    warn('Could not find insertion point in build.gradle')
-  }
+  // Append task disable at the end of the file (top-level Gradle call)
+  content += '\ntasks.named(\'checkDebugAarMetadata\') { enabled = false }\n'
+  writeFileSync(bg, content, 'utf8')
+  ok('checkDebugAarMetadata disabled')
 }
 
 // ============================================================
