@@ -62,7 +62,10 @@ jobs:
       - name: Set up Android SDK ${{ env.ANDROID_API }}
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools,platforms;android-${{ env.ANDROID_API }},build-tools;${{ env.ANDROID_BUILD_TOOLS }}
+          packages: |
+            platform-tools
+            platforms;android-${{ env.ANDROID_API }}
+            build-tools;${{ env.ANDROID_BUILD_TOOLS }}
           cmdline-tools-version: latest
       - name: Checkout skill pack
         uses: actions/checkout@v4
