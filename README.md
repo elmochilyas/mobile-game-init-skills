@@ -131,6 +131,17 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 
 Start a new chat and say *"set up my mobile game."* Or, in OpenCode, type `/init-mobile-game` to run the one-command setup.
 
+## Contributing
+
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for our community guidelines.
+
+Quick ways to help:
+
+- Fix typos or clarify wording in any SKILL.md or template
+- Add a new skill (e.g. iOS build, Firebase integration, analytics)
+- Fix bugs in scaffold scripts (`check-mobile-tools.js`, `run-gradlew.js`, `scaffold.js`)
+- Improve the CI workflow (`.github/workflows/ci.yml`)
+
 ## License
 
 MIT — use it to start as many mobile games as you want.
