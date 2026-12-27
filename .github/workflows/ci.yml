@@ -69,8 +69,14 @@ jobs:
       - name: Find installed skill pack path
         id: skill-path
         run: |
-          SKILL_PATH=$(npx skills path mobile-game-init-skills)
+          # Skills install globally to ~/.agents/skills/<owner>/<repo>/
+          SKILL_PATH="$HOME/.agents/skills/elmochilyas/mobile-game-init-skills"
+          if [ ! -d "$SKILL_PATH" ]; then
+            # Fallback: search common locations
+            SKILL_PATH=$(find ~/.agents/skills -maxdepth 2 -name "mobile-game-init-skills" -type d 2>/dev/null | head -1)
+          fi
           echo "SKILL_PATH=$SKILL_PATH" >> $GITHUB_OUTPUT
+          echo "Using skill path: $SKILL_PATH"
       - name: Create empty test folder and copy init.mjs + templates
         run: |
           rm -rf /tmp/init-test && mkdir -p /tmp/init-test
