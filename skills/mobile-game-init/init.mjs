@@ -39,11 +39,18 @@ while (i < args.length) {
   }
   i++
 }
-// Single copy of templates lives in mobile-capacitor-scaffold/templates/
-const TEMPLATES_DIR = resolve(values.templates ?? join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
+const PROJECT_ROOT = resolve(values.project ?? process.cwd())
+// Single copy of templates lives in mobile-capacitor-scaffold/templates/.
+// Resolution order:
+// 1. --templates <path> if provided
+// 2. PROJECT_ROOT/templates/ (when run from an installed copy in an empty folder)
+// 3. SCRIPT_DIR/../mobile-capacitor-scaffold/templates/ (when run from skill pack repo)
+const TEMPLATES_DIR = resolve(
+  values.templates ??
+  (existsSync(join(PROJECT_ROOT, 'templates')) ? join(PROJECT_ROOT, 'templates') : join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
+)
 const APP_ID = values['app-id'] ?? 'com.example.mygame'
 const APP_NAME = values['app-name'] ?? 'My Mobile Game'
-const PROJECT_ROOT = resolve(values.project ?? process.cwd())
 
 let failures = 0
 let warnings = 0
