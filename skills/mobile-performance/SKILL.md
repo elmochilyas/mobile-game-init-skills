@@ -1,6 +1,6 @@
 ---
 name: mobile-performance
-description: Measure and fix frame-rate problems in your mobile game, targeting 60 fps on low-end Android phones. Requires mobile-device-test to confirm the game runs first.
+description: "Measure and fix frame-rate problems in your mobile game, targeting 60 fps on low-end Android phones. Requires mobile-device-test to confirm the game runs first."
 ---
 
 # mobile-performance

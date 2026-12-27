@@ -1,6 +1,6 @@
 ---
 name: mobile-env-setup
-description: Install and verify the mobile game development environment: Node 24+, JDK 21, Android SDK command-line tools (platform-tools, platform 34, build-tools 34.0.0). Use once per machine or when the env checker reports missing tools.
+description: "Install and verify the mobile game development environment: Node 24+, JDK 21, Android SDK command-line tools (platform-tools, platform 34, build-tools 34.0.0). Use once per machine or when the env checker reports missing tools."
 ---
 
 # mobile-env-setup

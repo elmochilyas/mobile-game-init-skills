@@ -1,6 +1,6 @@
 ---
 name: mobile-asset-pipeline
-description: Create and import 2D/3D game assets with Blender, optimized for mobile WebView rendering. Use before assets appear in www/assets/.
+description: "Create and import 2D/3D game assets with Blender, optimized for mobile WebView rendering. Use before assets appear in www/assets/."
 ---
 
 # mobile-asset-pipeline

@@ -1,6 +1,6 @@
 ---
 name: mobile-frame-timing
-description: Collect frame timing over adb from a running WebView and report pass/fail against a stated target FPS. Uses Chrome DevTools Protocol via Chrome on desktop connected to the Android WebView. Requires mobile-device-test to have the app installed and running.
+description: "Collect frame timing over adb from a running WebView and report pass/fail against a stated target FPS. Uses Chrome DevTools Protocol via Chrome on desktop connected to the Android WebView. Requires mobile-device-test to have the app installed and running."
 ---
 
 # mobile-frame-timing

@@ -1,6 +1,6 @@
 ---
 name: mobile-android-build
-description: Build a debug APK or release AAB/APK for Android from a Capacitor project. Requires mobile-capacitor-scaffold to be complete. Uses Gradle wrapper; keeps keystore passwords out of committed files.
+description: "Build a debug APK or release AAB/APK for Android from a Capacitor project. Requires mobile-capacitor-scaffold to be complete. Uses Gradle wrapper; keeps keystore passwords out of committed files."
 ---
 
 # mobile-android-build

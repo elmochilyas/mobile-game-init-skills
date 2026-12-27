@@ -1,6 +1,6 @@
 ---
 name: mobile-capacitor-scaffold
-description: Scaffold a new Capacitor mobile game project from templates: Vite + Three.js game shell, package.json with cross-platform scripts, capacitor.config.json with webDir pointing to the Vite build output, and AGENTS.md with the router instruction. Requires mobile-env-setup to be complete first.
+description: "Scaffold a new Capacitor mobile game project from templates: Vite + Phaser game shell, package.json with cross-platform scripts, capacitor.config.json with webDir pointing to the Vite build output, and AGENTS.md with the router instruction. Requires mobile-env-setup to be complete first."
 ---
 
 # mobile-capacitor-scaffold

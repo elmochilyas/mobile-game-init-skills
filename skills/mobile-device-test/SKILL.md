@@ -1,6 +1,6 @@
 ---
 name: mobile-device-test
-description: Install the debug APK on a real Android phone and verify it runs. Requires mobile-android-build to have produced a debug APK first.
+description: "Install the debug APK on a real Android phone and verify it runs. Requires mobile-android-build to have produced a debug APK first."
 ---
 
 # mobile-device-test

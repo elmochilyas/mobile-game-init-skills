@@ -1,6 +1,6 @@
 ---
 name: mobile-game-router
-description: Entry point for mobile game development tasks. Routes to env-setup, scaffold, build, device-test, asset-pipeline, performance, or publish-prep based on the user's request. Always run first in a new project.
+description: "Entry point for mobile game development tasks. Routes to env-setup, scaffold, build, device-test, asset-pipeline, performance, or publish-prep based on the user's request. Always run first in a new project."
 ---
 
 # mobile-game-router

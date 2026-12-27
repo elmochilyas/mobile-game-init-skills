@@ -1,6 +1,6 @@
 ---
 name: mobile-publish-prep
-description: Prepare your Capacitor app for app store release: signing, versioning, and store metadata. Optional — skip if you only build and test locally. Requires mobile-android-build to be complete.
+description: "Prepare your Capacitor app for app store release: signing, versioning, and store metadata. Optional — skip if you only build and test locally. Requires mobile-android-build to be complete."
 ---
 
 # mobile-publish-prep
