@@ -11,13 +11,13 @@ When the user says any of these:
 - "create a mobile game"
 - "new mobile game"
 
-Load the `mobile-game-router` skill. This runs:
+Load the `mobile-game-router` skill, then run `skills/mobile-game-init/init.mjs`:
 
-1. **Environment** — Node 24+, JDK 21, Android SDK 37 (checked via `node scripts/check-mobile-tools.js`)
-2. **Scaffold** — templates copied, `{{APP_ID}}/{{APP_NAME}}` replaced, `npm install`
-3. **Build** — `npm run build:android` → debug APK
-4. **Device test** — `npm run test:device` (skipped if no phone connected)
-5. **Optional** — frame timing, performance tuning, publish prep
+```sh
+node skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
+```
+
+It checks tools, scaffolds templates, installs dependencies, adds Android, builds the debug APK, and installs on a connected phone. All steps are idempotent.
 
 ## Install the skill pack
 
@@ -29,7 +29,7 @@ Then in your project, load the `mobile-game-router` skill for any mobile game ta
 
 ## Available skills
 
-`mobile-game-router`, `mobile-env-setup`, `mobile-capacitor-scaffold`, `mobile-android-build`, `mobile-device-test`, `mobile-asset-pipeline`, `mobile-performance`, `mobile-frame-timing`, `mobile-publish-prep`
+`mobile-game-router`, `mobile-game-init`, `mobile-env-setup`, `mobile-capacitor-scaffold`, `mobile-android-build`, `mobile-device-test`, `mobile-asset-pipeline`, `mobile-performance`, `mobile-frame-timing`, `mobile-publish-prep`
 
 ## OpenCode users
 

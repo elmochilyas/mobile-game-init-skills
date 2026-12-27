@@ -8,13 +8,13 @@ When the user says any of these:
 - "create a mobile game"
 - "new mobile game"
 
-Load the `mobile-game-router` skill from the `elmochilyas/mobile-game-init-skills` skill pack, then run the one-command setup:
+Load the `mobile-game-router` skill from the `elmochilyas/mobile-game-init-skills` skill pack, then run:
 
-1. **Environment** — verify Node 24+, JDK 21, Android SDK 37 (`node scripts/check-mobile-tools.js`)
-2. **Scaffold** — copy templates, replace `{{APP_ID}}/{{APP_NAME}}`, `npm install`
-3. **Build** — `npm run build:android` → debug APK
-4. **Device test** — `npm run test:device` (skipped gracefully if no phone)
-5. **Optional** — frame timing, performance tuning, publish prep
+```sh
+node skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
+```
+
+It checks tools, scaffolds templates, installs dependencies, adds Android, builds the debug APK, and installs on a connected phone. All steps are idempotent.
 
 ## Install the skill pack
 
@@ -24,7 +24,7 @@ npx skills add elmochilyas/mobile-game-init-skills -g -y
 
 ## Available skills
 
-`mobile-game-router`, `mobile-env-setup`, `mobile-capacitor-scaffold`, `mobile-android-build`, `mobile-device-test`, `mobile-asset-pipeline`, `mobile-performance`, `mobile-frame-timing`, `mobile-publish-prep`
+`mobile-game-router`, `mobile-game-init`, `mobile-env-setup`, `mobile-capacitor-scaffold`, `mobile-android-build`, `mobile-device-test`, `mobile-asset-pipeline`, `mobile-performance`, `mobile-frame-timing`, `mobile-publish-prep`
 
 ## Always run first
 

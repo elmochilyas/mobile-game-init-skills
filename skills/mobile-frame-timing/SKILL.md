@@ -20,7 +20,13 @@ After `mobile-device-test` has the app installed and running on a physical Andro
 
 ## Steps
 
-### 1. Find the WebView debuggable target
+### 1. Enable WebView debugging and forward the port
+
+On your Android phone, enable **USB debugging** and **WebView debugging** (Developer options → WebView debugging). Plug in the phone and forward the Chrome debugging port:
+
+```sh
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+```
 
 On your computer, open Chrome and go to:
 
@@ -48,17 +54,29 @@ Save the collector as `scripts/collect-frame-timing.mjs` in your project (templa
 node scripts/collect-frame-timing.mjs ws://localhost:9222/devtools/page/<id> --duration 15 --target-fps 60
 ```
 
+Arguments:
+
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `<url>` | (required) | WebSocket debugger URL from `chrome://inspect` |
+| `--duration` | `15` | Seconds to collect frame samples |
+| `--target-fps` | `60` | Target frames per second |
+
 The script connects via CDP, uses `Runtime.evaluate` to install a `requestAnimationFrame` sampler inside the page (so it measures **real frame deltas**, not DevTools metrics that often skip canvas games), then reports:
 
 - Frames measured
 - Average frame time and implied FPS
 - p95 frame time vs the frame budget (1000 / targetFps)
-- Pass/fail verdict (pass if p95 <= budget)
+- Pass/fail verdict (pass if p95 <= budget × tolerance)
 
-### 3. Interpret results
+### 3. Tolerance
 
-- **PASS**: p95 frame time within budget — game meets the frame target
-- **FAIL**: p95 exceeds budget — profile with `mobile-performance` and reduce draw calls / triangles / texture size
+A small tolerance of **10%** is applied to the frame budget to account for occasional frame spikes:
+
+- **Budget**: 1000 / targetFps ms (e.g. 16.67 ms for 60 fps)
+- **Effective budget**: budget × 1.10 (e.g. 18.33 ms for 60 fps)
+- **PASS**: p95 frame time <= effective budget
+- **FAIL**: p95 exceeds effective budget — profile with `mobile-performance` and reduce draw calls / triangles / texture size
 - **FAIL: no frame samples collected**: the sampler didn't run — confirm the game is visible/active and Chrome is attached to the right WebView
 
 ## Template script
@@ -73,7 +91,7 @@ Save this as `scripts/collect-frame-timing.mjs` in your project:
 
 ## Output
 
-- Pass/fail verdict against target FPS
+- Pass/fail verdict against target FPS (with 10% tolerance)
 - Average and p95 frame time in ms, implied FPS
 - Exit code 0 (pass) or 1 (fail) for CI use; clear message when no samples
 

@@ -301,6 +301,8 @@ class GameScene extends Phaser.Scene {
     this.player.jumps = 0
     // Restore original player colour (replaces clearTint which crashes on Rectangle)
     this.player.setFillStyle(0x38bdf8)
+    // Reset speed so the game doesn't start faster than it began
+    CONFIG.obstacleSpeed = 220
     this.obstacles.clear(true, true)
     this.coins.clear(true, true)
     if (this.coinTimer) {
@@ -330,6 +332,11 @@ class GameScene extends Phaser.Scene {
     // Gradually speed up
     if (this.score > 0 && Math.floor(this.score / 100) % 5 === 0) {
       CONFIG.obstacleSpeed = 220 + (this.score / 100) * 10
+    }
+
+    // Respawn missed coins: if no coin exists and no respawn is pending, spawn one
+    if (!this.gameOver && !this.paused && !this.coinTimer && this.coins.children.size === 0) {
+      this.spawnCoin()
     }
   }
 }

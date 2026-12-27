@@ -4,24 +4,22 @@ For any mobile game development task, load the `mobile-game-router` skill first 
 
 ## One-command setup
 
-When you say any of these:
+Say any of these:
 
 - "init mobile game"
 - "set up my mobile game"
 - "create a mobile game"
 - "new mobile game"
 
-Load the `mobile-game-router` skill and run the onboarding:
+Load `mobile-game-router`, then run `skills/mobile-game-init/init.mjs`:
 
-| Step | What happens |
-|---|---|
-| 1 | Environment check — Node 24+, JDK 21, Android SDK 37 (`node scripts/check-mobile-tools.js`) |
-| 2 | Scaffold — copy templates, replace `{{APP_ID}}/{{APP_NAME}}`, `npm install` |
-| 3 | Build — `npm run build:android` → debug APK |
-| 4 | Device test — `npm run test:device` (skipped gracefully if no phone) |
-| 5+ | Optional: frame timing, performance tuning, publish prep |
+```sh
+node skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+```
 
-## Skills available (install once)
+It checks tools, scaffolds templates, installs dependencies, adds Android, builds the debug APK, and installs on a connected phone. All steps are idempotent — safe to re-run.
+
+## Install the skill pack
 
 ```sh
 npx skills add elmochilyas/mobile-game-init-skills -g -y
@@ -38,6 +36,7 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 | Skill | Purpose |
 |---|---|
 | `mobile-game-router` | Entry point — always run first |
+| `mobile-game-init` | One-command setup (init.mjs) |
 | `mobile-env-setup` | Node 24+, JDK 21, Android SDK 37 |
 | `mobile-capacitor-scaffold` | Templates + scaffold |
 | `mobile-android-build` | Debug APK / release AAB-APK |
@@ -50,9 +49,9 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 ## Local build & test (no publishing unless you call `mobile-publish-prep`)
 
 - Verify env: `node scripts/check-mobile-tools.js`
-- Scaffold: `node scripts/scaffold.js --app-id com.yourname.mygame --app-name "My Game"`
+- One-command init: `node skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"`
 - Build: `npm run build:android`
 - Install on phone: `npm run test:device`
 
-App ID: `com.example.mygame` (replace via scaffold)
+App ID: `com.example.mygame` (replace via init.mjs)
 Web dir: `dist/`
