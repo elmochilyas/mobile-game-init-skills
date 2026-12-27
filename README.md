@@ -39,62 +39,68 @@ Open your agent and ask:
 > "set up my machine for mobile game dev"
 
 The router will guide you through:
-1. **Environment** — JDK 21, Android SDK 37, Node 20+
-2. **Scaffold** — Capacitor project, `www/` game shell
-3. **Build** — debug APK (`assembleDebug`)
-4. **Test** — `adb install` to your phone, Playwright mobile viewport checks
+1. **Environment** — Node 24+, JDK 21, Android SDK 34
+2. **Scaffold** — Capacitor project + Vite + Phaser game shell
+3. **Build** — debug APK (`npm run build:android`)
+4. **Test** — `adb install` to your phone (`npm run test:device`)
 5. **Assets** — Blender → optimized glTF → `www/assets/`
-6. **Performance** — measure FPS on device, fix bottlenecks
-7. **Publish prep** — keystore, signing, version bump, store assets *(optional)*
+6. **Performance** — profile FPS on device, fix bottlenecks
+7. **Frame timing** — pass/fail vs target FPS over `adb`
+8. **Publish prep** — signing, versioning, store metadata *(optional)*
 
 ## Skill reference
 
 | Skill | Purpose | When to run |
-|-------|---------|-------------|
+|---|---|---|
 | `mobile-game-router` | Entry point — picks the right next skill | Always first |
-| `mobile-env-setup` | Install JDK 21, Android SDK, Node 20+ | Fresh machine |
-| `mobile-capacitor-scaffold` | Create Capacitor project + native platforms | New game |
-| `mobile-android-build` | Build debug/release APK with Gradle | After code changes |
-| `mobile-device-test` | Install APK on phone + Playwright mobile QA | Before shipping |
-| `mobile-asset-pipeline` | Blender → glTF → web assets, mobile-optimized | Adding art/models |
+| `mobile-env-setup` | Install Node 24+, JDK 21, Android SDK 34 | Fresh machine |
+| `mobile-capacitor-scaffold` | Capacitor project + Vite + Phaser game shell | New game |
+| `mobile-android-build` | Build debug APK / release AAB-APK | After code changes |
+| `mobile-device-test` | Install APK on phone + verify | Before shipping |
+| `mobile-asset-pipeline` | Blender → glTF → web assets | Adding art/models |
 | `mobile-performance` | Profile FPS on device, hit 60 fps targets | Lag/jank reported |
+| `mobile-frame-timing` | adb frame-timing pass/fail vs target | Objective frame check |
 | `mobile-publish-prep` | Signing, versioning, store metadata | Ready for stores |
 
 ## Templates included
 
-Copy these from `templates/` into your new project:
+Copy these from `skills/mobile-capacitor-scaffold/templates/` into your new project:
 
 | File | What it is |
 |------|------------|
-| `capacitor.config.json` | Capacitor config with `{{APP_ID}}` / `{{APP_NAME}}` placeholders |
-| `package.json` | Capacitor 9 dependencies + npm scripts |
+| `capacitor.config.json` | Capacitor config with `{{APP_ID}}` / `{{APP_NAME}}` placeholders, `webDir: "dist"` |
+| `package.json` | Capacitor 9 + Vite + Phaser + cross-platform npm scripts |
+| `vite.config.js` | Vite config, build output to `dist/` |
+| `www/index.html` | Game shell HTML with score/FPS/hint UI |
+| `www/main.js` | Phaser game: touch controls, pause-on-bg, local save, audio unlock, haptics, orientation lock, back button |
+| `www/style.css` | Mobile-safe CSS with `env(safe-area-inset-*)` |
 | `.gitignore` | Ignores `node_modules`, builds, keystores |
 | `AGENTS.md` | Router instruction line for your agent |
 
 ## Verification scripts
 
-Run anytime to confirm your machine is ready:
+Run anytime to confirm your machine is ready (verified versions, not just command existence):
 
 **Windows (PowerShell):**
 
 ```powershell
-.\scripts\check-mobile-tools.ps1
+.\skills\mobile-env-setup\check-mobile-tools.ps1
 ```
 
 **macOS / Linux:**
 
 ```bash
-chmod +x scripts/check-mobile-tools.sh
-./scripts/check-mobile-tools.sh
+chmod +x skills/mobile-env-setup/check-mobile-tools.sh
+./skills/mobile-env-setup/check-mobile-tools.sh
 ```
 
-Checks: Node.js, npm, Git, JDK 21, Android SDK (`adb`).
+Checks: Node 24+, npm, Git, JDK 21, adb, sdkmanager, SDK packages (platform-tools, android-34, build-tools 34.0.0).
 
 ## Requirements
 
-- **Node.js 20+** (LTS from https://nodejs.org)
-- **JDK 21** (Temurin/Eclipse Adoptium recommended — Capacitor 9 needs 21, not 17)
-- **Android SDK** command-line tools (`platform-tools`, `platforms;android-37.0`, `build-tools;37.0.0`)
+- **Node.js 24+** (LTS from https://nodejs.org — required by @capacitor/cli 9.2.1)
+- **JDK 21** (Temurin/Eclipse Adoptium — Capacitor 9 needs 21)
+- **Android SDK** command-line tools (`platform-tools`, `platforms;android-34`, `build-tools;34.0.0`)
 - **Android phone** with USB debugging enabled (for `adb install` and testing)
 
 > iOS builds require a Mac with Xcode. This skill pack focuses on Android; iOS scaffolding is generated but building/signing needs macOS.
@@ -104,7 +110,7 @@ Checks: Node.js, npm, Git, JDK 21, Android SDK (`adb`).
 - **Local-first.** Get a debug APK on your phone before worrying about the Play Store.
 - **No publishing by default.** Store accounts ($25 Google / $99 Apple) are only needed for `mobile-publish-prep`, which is opt-in.
 - **Cheap-phone friendly.** Performance targets 60 fps on low-end Android devices, not just flagship hardware.
-- **Web-based.** Your game lives in `www/` — HTML, JS, CSS, Three.js, PixiJS, or plain canvas — wrapped by Capacitor.
+- **Web-based.** Your game lives in `www/` — HTML, JS, CSS, Phaser — wrapped by Capacitor.
 
 ## Install in a new project
 
@@ -126,4 +132,4 @@ MIT — use it to start as many mobile games as you want.
 
 ---
 
-*Made with [Capacitor](https://capacitorjs.com) + [Agent Skills](https://skills.sh).*
+*Made with [Capacitor](https://capacitorjs.com) + [Agent Skills](https://skills.sh) + [Phaser](https://phaser.io).*
