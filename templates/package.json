@@ -1,0 +1,16 @@
+{
+  "name": "my-mobile-game",
+  "version": "1.0.0",
+  "description": "A Capacitor mobile game",
+  "scripts": {
+    "build:android": "npx cap sync android && cd android && .\\gradlew.bat assembleDebug",
+    "test:device": "adb install -r android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+    "check:tools": "powershell -ExecutionPolicy Bypass -File ../scripts/check-mobile-tools.ps1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  }
+}
