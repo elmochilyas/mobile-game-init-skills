@@ -34,3 +34,4 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 - **Build and test first** — debug APK on a real phone before any store consideration
 - **No publishing by default** — Play Store / App Store setup is optional and isolated in `mobile-publish-prep`
 - **Cheap-phone friendly** — performance skill targets 60fps on low-end Android devices
+# mobile-game-init-skills
