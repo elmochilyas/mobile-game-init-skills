@@ -32,7 +32,7 @@ jobs:
       - name: List skills from SKILL.md files
         id: list
         run: |
-          output=$(find router skills -name SKILL.md -exec grep -H '^name:' {} \; | sed 's|.*/\([^/]*\)/SKILL.md:name: \1|\\1|' | sort | tr '\n' ' ')
+          output=$(grep -rh '^name:' router/SKILL.md skills/*/SKILL.md 2>/dev/null | sed 's/^name: *//;s/ *$//;s/^"//;s/"$//' | sort | tr '\n' ' ')
           echo "$output"
           echo "list<<EOF" >> $GITHUB_OUTPUT
           echo "$output" >> $GITHUB_OUTPUT
@@ -62,10 +62,8 @@ jobs:
       - name: Set up Android SDK ${{ env.ANDROID_API }}
         uses: android-actions/setup-android@v4
         with:
-          api-level: ${{ env.ANDROID_API }}
-          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
-          platform-tools: true
-          cmdline-tools: latest
+          packages: platform-tools,platforms;android-${{ env.ANDROID_API }},build-tools;${{ env.ANDROID_BUILD_TOOLS }}
+          cmdline-tools-version: latest
       - name: Checkout skill pack
         uses: actions/checkout@v4
       - name: Create empty test folder and copy mobile-game-init skill
