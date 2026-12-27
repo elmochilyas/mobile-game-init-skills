@@ -1,0 +1,30 @@
+# Mobile Game Init — one-command setup
+
+## Description
+One-command mobile game setup for Capacitor + Phaser web games. Works across agents.
+
+## Globs
+**
+
+## Always apply
+For any mobile game development task, load the `mobile-game-router` skill first.
+
+## One-command setup
+Say "set up my mobile game" or load `mobile-game-router`. Runs: env check → scaffold → build → device test → optional performance/publish prep.
+
+## Install
+```sh
+npx skills add elmochilyas/mobile-game-init-skills -g -y
+```
+
+## Skills
+`mobile-game-router`, `mobile-env-setup`, `mobile-capacitor-scaffold`, `mobile-android-build`, `mobile-device-test`, `mobile-asset-pipeline`, `mobile-performance`, `mobile-frame-timing`, `mobile-publish-prep`
+
+## OpenCode slash command
+Type `/init-mobile-game` for guided flow.
+
+## Local commands
+- `node scripts/check-mobile-tools.js` — verify toolchain
+- `node scripts/scaffold.js --app-id com.your.mygame --app-name "My Game"` — replace placeholders
+- `npm run build:android` — build debug APK
+- `npm run test:device` — install on phone

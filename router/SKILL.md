@@ -7,6 +7,19 @@ description: "Entry point for mobile game development tasks. Routes to env-setup
 
 Routes mobile game development tasks to the right skill in this pack. Also serves as the orchestration brain for the one-command setup (`/init-mobile-game` slash command, or "set up my mobile game").
 
+## Agent configuration files
+
+The one-command entry point is defined in multiple agent config files so it works across different agents:
+
+| File | Agent |
+|---|---|
+| `AGENTS.md` (root) | Universal — read by most agents |
+| `CLAUDE.md` | Claude Code |
+| `.opencode/commands/init-mobile-game.md` | OpenCode slash command |
+| `.cursor/rules/mobile-game-init.mdc` | Cursor |
+
+All of these point to the same workflow: load `mobile-game-router`, then run the one-command setup.
+
 ## One-command setup (recommended)
 
 Type `/init-mobile-game` in your agent chat, or say:
