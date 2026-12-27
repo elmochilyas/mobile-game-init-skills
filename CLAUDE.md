@@ -4,11 +4,14 @@ One-command mobile game setup for Capacitor + web games. Works with any agent th
 
 ## One-command setup
 
-Say:
+When the user says any of these:
 
-> "set up my mobile game"
+- "init mobile game"
+- "set up my mobile game"
+- "create a mobile game"
+- "new mobile game"
 
-Or load the `mobile-game-router` skill directly. This runs:
+Load the `mobile-game-router` skill. This runs:
 
 1. **Environment** — Node 24+, JDK 21, Android SDK 37 (checked via `node scripts/check-mobile-tools.js`)
 2. **Scaffold** — templates copied, `{{APP_ID}}/{{APP_NAME}}` replaced, `npm install`

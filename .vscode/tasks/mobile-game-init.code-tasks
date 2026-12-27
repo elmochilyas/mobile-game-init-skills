@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "init-mobile-game",
+      "type": "shell",
+      "command": "npx skills add elmochilyas/mobile-game-init-skills -g -y",
+      "problemMatcher": []
+    },
+    {
+      "label": "check-mobile-tools",
+      "type": "shell",
+      "command": "node scripts/check-mobile-tools.js",
+      "problemMatcher": []
+    },
+    {
+      "label": "build-android-debug",
+      "type": "shell",
+      "command": "npm run build:android",
+      "problemMatcher": []
+    },
+    {
+      "label": "test-device",
+      "type": "shell",
+      "command": "npm run test:device",
+      "problemMatcher": []
+    }
+  ]
+}

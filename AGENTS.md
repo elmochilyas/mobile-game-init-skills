@@ -4,11 +4,14 @@ For any mobile game development task, load the `mobile-game-router` skill first 
 
 ## One-command setup
 
-Type `/init-mobile-game` in your agent chat (OpenCode) or say:
+When you say any of these:
 
-> "set up my mobile game"
+- "init mobile game"
+- "set up my mobile game"
+- "create a mobile game"
+- "new mobile game"
 
-This runs the full onboarding automatically:
+Load the `mobile-game-router` skill and run the onboarding:
 
 | Step | What happens |
 |---|---|

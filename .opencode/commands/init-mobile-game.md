@@ -7,7 +7,15 @@ description: One-command mobile game setup: check env, scaffold Capacitor+Phaser
 
 One-command setup for a Capacitor mobile game.
 
-**Usage:** Type `/init-mobile-game` in your agent chat (OpenCode) or tell your agent *"set up my mobile game"*.
+**Usage:** In your agent chat, say any of:
+
+- `/init-mobile-game` (OpenCode slash command)
+- "init mobile game"
+- "set up my mobile game"
+- "create a mobile game"
+- "new mobile game"
+
+Your agent will load the `mobile-game-router` skill and run the onboarding sequence.
 
 ## What it does (in order)
 
@@ -38,9 +46,12 @@ The command walks you through each step, pausing only when something needs your 
 
 ### Option B: Tell your agent
 
-Say:
+Say any of:
 
+> "init mobile game"
 > "set up my mobile game"
+> "create a mobile game"
+> "new mobile game"
 
 Your agent will load the `mobile-game-router` skill and run the same onboarding sequence.
 
