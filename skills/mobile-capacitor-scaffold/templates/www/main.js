@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { App } from '@capacitor/app'
+import { destroyOffScreenCoins, shouldRespawnCoin } from './coin-logic.mjs'
 
 const CONFIG = {
   width: 360,
@@ -335,16 +336,12 @@ class GameScene extends Phaser.Scene {
     }
 
     // Respawn missed coins: if no coin exists and no respawn is pending, spawn one
-    if (!this.gameOver && !this.paused && !this.coinTimer && this.coins.children.size === 0) {
+    if (shouldRespawnCoin(this.gameOver, this.paused, this.coinTimer, this.coins)) {
       this.spawnCoin()
     }
 
     // Destroy off-screen coins so a new one can spawn
-    this.coins.children.iterate((obj) => {
-      if (obj.x + obj.radius < 0) {
-        obj.destroy()
-      }
-    })
+    destroyOffScreenCoins(this.coins)
   }
 }
 

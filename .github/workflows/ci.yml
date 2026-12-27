@@ -66,31 +66,18 @@ jobs:
           accept-android-sdk-licenses: true
       - name: Install skill pack globally
         run: npx skills add elmochilyas/mobile-game-init-skills -g -y
-      - name: Find installed skill pack path
-        id: skill-path
-        run: |
-          # Skills install globally to ~/.agents/skills/<skill-name>/
-          SKILL_PATH="$HOME/.agents/skills/mobile-game-init"
-          if [ ! -d "$SKILL_PATH" ]; then
-            # Fallback: search common locations
-            SKILL_PATH=$(find ~/.agents/skills -maxdepth 2 -name "mobile-game-init" -type d 2>/dev/null | head -1)
-          fi
-          echo "SKILL_PATH=$SKILL_PATH" >> $GITHUB_OUTPUT
-          echo "Using skill path: $SKILL_PATH"
-      - name: Create empty test folder and copy init.mjs + templates
-        run: |
-          rm -rf /tmp/init-test && mkdir -p /tmp/init-test
-          cp "${{ steps.skill-path.outputs.SKILL_PATH }}/init.mjs" /tmp/init-test/
-          cp -r "${HOME}/.agents/skills/mobile-capacitor-scaffold/templates/" /tmp/init-test/templates/
-          ls -la /tmp/init-test/
-          ls -la /tmp/init-test/templates/
+      - name: Create empty test folder
+        run: rm -rf /tmp/init-test && mkdir -p /tmp/init-test
       - name: Run init.mjs (first time)
         env:
           JAVA_HOME: ${{ env.JAVA_HOME }}
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
-          cd /tmp/init-test
-          node init.mjs --app-id com.ci.mygame --app-name "CI Test Game"
+          node "${HOME}/.agents/skills/mobile-game-init/init.mjs" \
+            --templates "${HOME}/.agents/skills/mobile-capacitor-scaffold/templates" \
+            --project /tmp/init-test \
+            --app-id com.ci.mygame \
+            --app-name "CI Test Game"
       - name: Verify debug APK exists after first run
         run: |
           test -f /tmp/init-test/android/app/build/outputs/apk/debug/app-debug.apk && echo "app-debug.apk OK"
@@ -99,8 +86,11 @@ jobs:
           JAVA_HOME: ${{ env.JAVA_HOME }}
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
-          cd /tmp/init-test
-          node init.mjs --app-id com.ci.mygame --app-name "CI Test Game"
+          node "${HOME}/.agents/skills/mobile-game-init/init.mjs" \
+            --templates "${HOME}/.agents/skills/mobile-capacitor-scaffold/templates" \
+            --project /tmp/init-test \
+            --app-id com.ci.mygame \
+            --app-name "CI Test Game"
       - name: Verify debug APK still exists after second run
         run: |
           test -f /tmp/init-test/android/app/build/outputs/apk/debug/app-debug.apk && echo "app-debug.apk OK after 2nd run"
