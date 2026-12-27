@@ -65,8 +65,10 @@ jobs:
           cmdline-tools-version: latest
       - name: Install SDK packages
         run: |
-          yes | sdkmanager --licenses 2>&1 | tail -3
-          sdkmanager "platform-tools" "platforms;android-${{ env.ANDROID_API }}" "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
+          yes | sdkmanager --licenses > /dev/null 2>&1
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-${{ env.ANDROID_API }}" || { echo "Available platforms:"; sdkmanager --list | grep "platforms;" | head -10; exit 1; }
+          sdkmanager "build-tools;${{ env.ANDROID_BUILD_TOOLS }}"
       - name: Checkout skill pack
         uses: actions/checkout@v4
       - name: Create empty test folder and copy mobile-game-init skill
