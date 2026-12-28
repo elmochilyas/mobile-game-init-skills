@@ -124,6 +124,8 @@ jobs:
         run: node tests/test-init-interview.mjs
       - name: Run questions.json test (limits, recommended-first, validator)
         run: node tests/test-questions.mjs
+      - name: Run app identity test (per-idea appName/appId derivation)
+        run: node tests/test-app-identity.mjs
       - name: Run Playwright game tests (built runner + blank starter, both orientations)
         run: node tests/test-playwright-games.mjs
 

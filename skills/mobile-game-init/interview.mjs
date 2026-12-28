@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'url'
 import { readFileSync, writeFileSync } from 'fs'
 import { createInterface } from 'node:readline/promises'
 import { GENRES, DIMENSIONS, PLAYERS, PLATFORMS, ENGINES, ORIENTATIONS, normalizePlatform, decidePath } from './rules.mjs'
-import { validateGameConfig } from './validate-config.mjs'
+import { validateGameConfig, deriveAppIdentity } from './validate-config.mjs'
 import { getDefaultCoreLoop } from './game-doc.mjs'
 
 export const MAX_QUESTIONS = 8
@@ -162,7 +162,9 @@ export async function runInterview(ask, initialAnswers = {}) {
   return answers
 }
 
-/** Build a game.json config object from collected answers. */
+/** Build a game.json config object from collected answers.
+ * appName/appId: explicit answers win; otherwise derived from the idea
+ * (appId = com.example.<slug of appName>) so every game gets its own id. */
 export function buildGameConfig(answers) {
   const ordered = [
     'genre', 'dimension', 'players', 'platform',
@@ -172,7 +174,14 @@ export function buildGameConfig(answers) {
   for (const key of ordered) {
     if (answers[key] !== undefined) normalized[key] = answers[key]
   }
-  return { version: 1, idea: answers.idea, answers: normalized }
+  const derived = deriveAppIdentity(answers.idea)
+  return {
+    version: 1,
+    idea: answers.idea,
+    appName: answers.appName ?? derived.appName,
+    appId: answers.appId ?? derived.appId,
+    answers: normalized,
+  }
 }
 
 async function main() {
@@ -221,6 +230,8 @@ async function main() {
     const decision = decidePath(normalized.answers)
     writeFileSync(outPath, JSON.stringify(normalized, null, 2) + '\n', 'utf8')
     console.log(`\nWrote ${outPath}`)
+    console.log(`App name: ${normalized.appName}  App ID: ${normalized.appId}`)
+    console.log('Derived from the idea unless you set appName/appId in game.json; override at init time with --app-name/--app-id.')
     console.log(`Path: ${decision.path}  Support: ${decision.support}`)
     console.log(`Reason: ${decision.reason}`)
     for (const tip of decision.advice) console.log(`  - ${tip}`)

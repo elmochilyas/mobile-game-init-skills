@@ -19,7 +19,7 @@
         {
           "value": "use-inferred",
           "label": "Use this setup (Recommended)",
-          "description": "Proceed with the inferred answers and stated defaults."
+          "description": "Proceed with the inferred answers, app name/id shown in the summary, and stated defaults."
         },
         {
           "value": "adjust",

@@ -16,9 +16,9 @@ All question wording, options, and defaults live in **one file: `questions.json`
 ### Ask less: infer, summarise, confirm
 
 1. **Idea (open, plain chat):** if the user hasn't described the idea in a sentence yet, ask `idea` in plain chat (never via a question tool). "I want to make a card game" needs this one sentence.
-2. **Infer** `genre`, `dimension`, `players`, `platform`, `enginePreference`, `orientation`, and the default `coreLoop` from the idea (defaults: `2d`, `single`, android included, `phaser`, `portrait`, the genre's default loop).
-3. **Show a short summary** of the inferred setup — including support status (`runner` = supported; other 2D genres = experimental blank starter; 3D/online/non-Phaser/no-android = advice only) — then ask the single `confirmSetup` question from `questions.json`.
-4. **If the user adjusts anything**, ask only the named field(s), one question per call, using that field's `questions.json` entry. A clear card game needs about **3 questions total** (idea → confirm → maybe core loop), not 8. Hard cap: **8 distinct questions** including idea/confirm — fields never asked take their inferred/default values above.
+2. **Infer** `genre`, `dimension`, `players`, `platform`, `enginePreference`, `orientation`, and the default `coreLoop` from the idea (defaults: `2d`, `single`, android included, `phaser`, `portrait`, the genre's default loop). Also **derive the app identity from the idea**: `appName` = a short title (e.g. idea "memory match card game" → `Memory Match`), `appId` = `com.example.` + that name as a lowercase slug with spaces removed (e.g. `com.example.memorymatch`). Every game gets its own id — never the shared `com.example.mygame` default.
+3. **Show a short summary** of the inferred setup — **including `appName` and `appId` on their own lines** — plus support status (`runner` = supported; other 2D genres = experimental blank starter; 3D/online/non-Phaser/no-android = advice only), then ask the single `confirmSetup` question from `questions.json`. The user can change `appName` and/or `appId` in their confirm/adjust reply (e.g. "call it Gem Garden, id com.yourname.gems") — use their values verbatim if they do.
+4. **If the user adjusts anything**, ask only the named field(s), one question per call, using that field's `questions.json` entry (`appName`/`appId` are open text — ask in plain chat). A clear card game needs about **3 questions total** (idea → confirm → maybe core loop), not 8. Hard cap: **8 distinct questions** including idea/confirm — fields never asked take their inferred/default values above.
 
 ### How to ask (question tools differ per agent)
 
@@ -31,7 +31,7 @@ All question wording, options, and defaults live in **one file: `questions.json`
 
 Then:
 
-1. Write `game.json` in the project folder (schema below — enums canonical lowercase, `platform` a list).
+1. Write `game.json` in the project folder (schema below — enums canonical lowercase, `platform` a list), **always including the confirmed/derived `appName` and `appId`**.
 2. Run the **globally installed** `init.mjs` (install once with `npx skills add <this repo or elmochilyas/mobile-game-init-skills> -g`; from a pack checkout, substitute `<checkout>/skills` for `~/.agents/skills`):
 
    ```sh
@@ -118,7 +118,7 @@ Experimental example — a puzzle (blank starter, landscape, iOS advice-only):
 |---|---|---|
 | `version` | no (=1) | Only version 1 exists |
 | `idea` | yes | One sentence; used in `GAME.md` |
-| `appName` / `appId` | no | `appId` must be reverse-domain when present |
+| `appName` / `appId` | no (derived) | Derived from the idea/appName when omitted (`appId` = `com.example.<slug>`); `init --config` logs the derivation and never silently uses `com.example.mygame`. `appId` must be reverse-domain when present |
 | `answers.genre` | yes | `runner` is the only supported genre; other 2D genres are experimental |
 | `answers.dimension` / `answers.players` | yes | `3d` / `online` are unsupported (advice only) |
 | `answers.platform` | yes | List, multi-select; must include `android` to generate |

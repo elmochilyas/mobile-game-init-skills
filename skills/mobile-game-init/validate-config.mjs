@@ -8,7 +8,10 @@
 //     answers: { genre, dimension, players, platform: string[],
 //                enginePreference, coreLoop?, orientation } }
 // Defaults applied during normalization (stated in the interview prompts too):
-//   enginePreference -> 'no-preference', orientation -> 'portrait'.
+//   enginePreference -> 'no-preference', orientation -> 'portrait',
+//   appName -> derived from the idea, appId -> com.example.<slug of appName>.
+// A normalized config therefore ALWAYS carries a per-game appName/appId —
+// never the shared com.example.mygame default.
 
 import {
   GENRES, DIMENSIONS, PLAYERS, PLATFORMS, ENGINES, ORIENTATIONS, normalizePlatform,
@@ -20,6 +23,44 @@ const APP_ID_RE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/
 
 function lower(v) {
   return typeof v === 'string' ? v.trim().toLowerCase() : v
+}
+
+const DERIVE_STOPWORDS = new Set([
+  'a', 'an', 'the', 'to', 'of', 'in', 'on', 'for', 'and', 'or', 'where', 'you', 'your',
+  'my', 'make', 'making', 'with', 'by', 'that', 'this', 'it', 'is', 'are', 'can', 'will',
+  'from', 'into', 'over', 'under', 'style', 'game', 'games', 'play', 'playing', 'app',
+  'mobile', 'idea',
+])
+
+/** Deterministic display name from an idea: first two meaningful words, title-cased. */
+export function deriveAppName(idea) {
+  const words = String(idea ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter((w) => w.length >= 2 && !DERIVE_STOPWORDS.has(w))
+  if (words.length === 0) return 'My Mobile Game'
+  return words
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ')
+}
+
+/** com.example.<slug> from an app name (letters/digits only, letter-first). */
+export function appIdFromAppName(appName) {
+  let slug = String(appName ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 30)
+  if (!slug) slug = 'mymobilegame'
+  if (/^[0-9]/.test(slug)) slug = `app${slug}`
+  return `com.example.${slug}`
+}
+
+/** Per-game identity derived from an idea. Different ideas -> different ids. */
+export function deriveAppIdentity(idea) {
+  const appName = deriveAppName(idea)
+  return { appName, appId: appIdFromAppName(appName) }
 }
 
 export function validateGameConfig(raw) {
@@ -64,6 +105,13 @@ export function validateGameConfig(raw) {
     } else {
       appId = raw.appId.trim()
     }
+  }
+
+  // Fill missing identity from the idea / appName — a valid normalized config
+  // always carries its own appName+appId, never a shared default.
+  if (idea !== null) {
+    if (appName === null && raw.appName === undefined) appName = deriveAppName(idea)
+    if (appId === null && raw.appId === undefined && appName !== null) appId = appIdFromAppName(appName)
   }
 
   const answers = raw.answers

@@ -106,6 +106,15 @@ function loadConfig() {
   }
   gameConfig = config
   gameDecision = decidePath(config.answers)
+  // --config never falls back silently to the shared com.example.mygame
+  // default: the validator has already derived a per-game identity from
+  // the idea/appName when game.json omits them — say so out loud.
+  if (raw.appId === undefined && !values['app-id']) {
+    log(`No appId in game.json — derived ${config.appId} from "${config.appName}" (not the com.example.mygame default). Set appId in game.json or pass --app-id to change it.`)
+  }
+  if (raw.appName === undefined && !values['app-name']) {
+    log(`No appName in game.json — derived "${config.appName}" from the idea. Set appName in game.json or pass --app-name to change it.`)
+  }
   APP_ID = values['app-id'] ?? config.appId ?? APP_ID
   APP_NAME = values['app-name'] ?? config.appName ?? APP_NAME
   log(`Path: ${gameDecision.path}  Support: ${gameDecision.support}`)
