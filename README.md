@@ -60,7 +60,7 @@ In a fresh project folder, say:
 
 > "I want to make a card game"
 
-or type `/init-mobile-game` (after running the command installer). Any game idea works — including 3D, online multiplayer, browser/web, desktop, iOS, and console ideas. For a new idea, the agent loads `mobile-game-router`, then `mobile-game-init`, asks you up to 8 questions (usually fewer — ideas are inferred and summarized for confirmation), writes `game.json`, runs `init.mjs --config`, builds the APK, and installs it if a phone is connected. For an unsupported idea (for example 3D or online multiplayer), `init.mjs` exits 2 with advice and generates nothing — no substitute web project is built.
+or type `/init-mobile-game` (after running the command installer). Any game idea works — including 3D, online multiplayer, browser/web, desktop, iOS, and console ideas. For a new idea, the agent loads `mobile-game-router`, then `mobile-game-init`, asks you up to 8 questions (usually fewer — ideas are inferred and summarized for confirmation), writes `game.json`, runs `init.mjs --config`, builds the APK, and installs it if a phone is connected. For an unsupported idea (for example 3D or online multiplayer), the agent explains why right away instead of asking you to confirm it, then offers one question — a supported 2D version, advice on an engine that fits (never Phaser for a 3D idea), or stop; if an unsupported config still reaches `init.mjs`, it exits 2 with advice and generates nothing — no substitute web project is built.
 
 If you prefer the manual terminal interview instead of chat:
 

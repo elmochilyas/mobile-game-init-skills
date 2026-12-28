@@ -30,6 +30,30 @@
       "default": "use-inferred"
     },
     {
+      "id": "unsupportedNext",
+      "header": "Unsupported",
+      "question": "This inferred setup isn't supported by this pack (explained above). How should we proceed?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "reframe-2d",
+          "label": "2D version (Recommended)",
+          "description": "Drop the unsupported parts and continue as a supported 2D, single-device Android game (runner template or experimental blank starter)."
+        },
+        {
+          "value": "engine-advice",
+          "label": "Engine advice",
+          "description": "Stop here and get advice on an engine that fits the original idea (for 3D: a 3D engine, never Phaser) — nothing generated."
+        },
+        {
+          "value": "stop",
+          "label": "Stop here",
+          "description": "Stop now; nothing is written or generated."
+        }
+      ],
+      "default": "reframe-2d"
+    },
+    {
       "id": "genre",
       "header": "Genre",
       "question": "What kind of game is it? Only runner is fully supported; other 2D genres get the experimental blank starter.",

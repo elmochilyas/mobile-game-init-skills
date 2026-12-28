@@ -124,6 +124,8 @@ jobs:
         run: node tests/test-init-interview.mjs
       - name: Run questions.json test (limits, recommended-first, validator)
         run: node tests/test-questions.mjs
+      - name: Run unsupported inferred-setup flow test (explain-first, never confirm, no Phaser for 3D)
+        run: node tests/test-unsupported-flow.mjs
       - name: Run app identity test (per-idea appName/appId derivation)
         run: node tests/test-app-identity.mjs
       - name: Run explicit command installer test (/init-mobile-game)

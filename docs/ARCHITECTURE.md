@@ -17,7 +17,7 @@ One page: how a game idea becomes a debug APK on a phone.
        │                                 nothing generated (exit 2)      │
        ▼                          │                                         ▼
 questions.json              scaffold → replace {{APP_ID}}/{{APP_NAME}}   applyOrientation →
-(9 questions, header ≤12,   never overwrites         orientation in            build:
+(10 questions, header ≤12,   never overwrites         orientation in            build:
 recommended-first, max 3    user files)              AndroidManifest + web shell     npm run build:android
 options each)                                             lock                                      → debug APK
                                                                                               → adb install -r (if phone)
@@ -31,6 +31,7 @@ Single source of truth for question wording, options, and defaults:
 |---|---|---|---|
 | `idea` | open (plain chat) | "A mobile game (idea to be decided)" | — |
 | `confirmSetup` | choice | "Use this setup (Recommended)" | 2 |
+| `unsupportedNext` | choice | "2D version (Recommended)" | 3 |
 | `genre` | choice | `runner` | 3 |
 | `dimension` | choice | `2d` | 2 |
 | `players` | choice | `single` | 3 |
@@ -39,7 +40,7 @@ Single source of truth for question wording, options, and defaults:
 | `coreLoop` | open (plain chat) | genre default loop | — |
 | `orientation` | choice | `portrait` | 2 |
 
-Hard cap: 8 distinct questions per interview. Typed answers accept every valid enum value even when not shown among the ≤3 options; "not sure" takes the stated default. Open questions (`idea`, `coreLoop`) are asked in plain chat, never via a question tool.
+Hard cap: 8 distinct questions per interview. Typed answers accept every valid enum value even when not shown among the ≤3 options; "not sure" takes the stated default. Open questions (`idea`, `coreLoop`) are asked in plain chat, never via a question tool. An unsupported inferred setup is never confirmed with `confirmSetup`: it is explained right away, then the single `unsupportedNext` question offers a supported 2D version, advice on an engine that fits (never Phaser for a 3D idea), or stop.
 
 ### Step 1 — game.json (validated)
 

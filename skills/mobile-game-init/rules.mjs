@@ -77,7 +77,7 @@ export function decidePath(answers = {}) {
   if (dimension === '3d') {
     return unsupported('3D games are not supported by the Phaser+Capacitor templates (dimension: 3d)', [
       'Use a 3D engine with mobile export: Unity, Godot (4.x), or Three.js/Babylon.js inside Capacitor for custom-code 3D.',
-      'Or reframe the idea as a 2D game — 2D side/top-down versions of racers, RPGs and shooters work well in Phaser.',
+      'Or reframe the idea as a 2D game (side/top-down versions of racers, RPGs and shooters work well) that this pack can generate for Android.',
     ])
   }
 

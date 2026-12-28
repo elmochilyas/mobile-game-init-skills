@@ -52,7 +52,7 @@ assert.equal(qdoc.version, 1)
 assert.ok(Array.isArray(questions) && questions.length >= 8, 'questions present')
 const ids = questions.map((q) => q.id)
 assert.equal(new Set(ids).size, ids.length, 'question ids are unique')
-for (const expected of ['idea', 'confirmSetup', 'genre', 'dimension', 'players', 'platform', 'enginePreference', 'coreLoop', 'orientation']) {
+for (const expected of ['idea', 'confirmSetup', 'unsupportedNext', 'genre', 'dimension', 'players', 'platform', 'enginePreference', 'coreLoop', 'orientation']) {
   assert.ok(byId[expected], `missing question: ${expected}`)
 }
 for (const q of questions) {
@@ -82,7 +82,7 @@ console.log(`[PASS] questions.json structure: ${questions.length} questions, hea
 
 // --- Every displayed option value passes the validator ---
 for (const q of questions) {
-  if (q.type === 'open' || q.id === 'confirmSetup') continue // meta-question, not a config field
+  if (q.type === 'open' || q.id === 'confirmSetup' || q.id === 'unsupportedNext') continue // meta-questions, not config fields
   for (const option of q.options) {
     assertValidConfig(q.id, structuredClone(option.value), `${q.id} option "${option.label}"`)
   }
