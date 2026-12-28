@@ -69,7 +69,7 @@ In `capacitor.config.json`:
 
 ```json
 {
-  "appId": "com.example.mygame",
+  "appId": "com.yourname.mygame",
   "appName": "My Mobile Game",
   "webDir": "dist"
 }
@@ -79,7 +79,7 @@ Version is managed in `android/app/build.gradle`:
 
 ```groovy
 defaultConfig {
-    applicationId "com.example.mygame"
+    applicationId "com.yourname.mygame"
     versionCode 1
     versionName "1.0.0"
 }

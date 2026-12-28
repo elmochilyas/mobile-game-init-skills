@@ -63,5 +63,5 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 - Build: `npm run build:android`
 - Install on phone: `npm run test:device`
 
-App ID: `com.example.mygame` (replace via init.mjs)
+App ID: derived from your game idea in `game.json` (never silently `com.example.mygame`); pass `--app-id`/`--app-name` to override.
 Web dir: `dist/`

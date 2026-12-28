@@ -29,6 +29,8 @@ node %USERPROFILE%\.agents\skills\mobile-game-init\init.mjs --app-id com.your.my
 
 It checks tools, scaffolds templates, installs dependencies, adds Android, builds the debug APK, and installs on a connected phone. All steps are idempotent.
 
+> With `init.mjs --config`, `appName` "My Mobile Game" and `appId` "com.example.mygame" in `game.json` are treated as placeholders — init derives `appName`/`appId` from your idea and logs the derivation. Set real values in `game.json` or pass `--app-id`/`--app-name` to override.
+
 ## Install the skill pack
 
 ```sh

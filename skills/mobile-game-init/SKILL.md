@@ -72,7 +72,7 @@ Question-driven: `node ~/.agents/skills/mobile-game-init/init.mjs --config game.
 
 ## game.json schema
 
-`--config` validates before generating anything. Invalid config → exit 1, nothing created. Unsupported (valid) config → exit 2, nothing created. App id/name precedence: explicit `--app-id`/`--app-name` flags > `game.json` > defaults (`com.example.mygame`, `My Mobile Game`).
+`--config` validates before generating anything. Invalid config → exit 1, nothing created. Unsupported (valid) config → exit 2, nothing created. App id/name precedence: explicit `--app-id`/`--app-name` flags > `game.json` (or derived from the idea if missing or the placeholders `My Mobile Game` / `com.example.mygame`) > nothing — a valid config always carries its own identity.
 
 Supported example — a runner (full template):
 

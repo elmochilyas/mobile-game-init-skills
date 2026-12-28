@@ -56,7 +56,7 @@ This installs `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capac
 
 ### 4. Configure app ID and name
 
-Edit `capacitor.config.json` and replace the placeholders:
+Edit `capacitor.config.json` and set your app identity:
 
 ```json
 {
@@ -66,7 +66,7 @@ Edit `capacitor.config.json` and replace the placeholders:
 }
 ```
 
-- `appId` — reverse-domain bundle ID (e.g. `com.example.mygame`)
+- `appId` — reverse-domain bundle ID (e.g. `com.example.neonrunner`). `com.example.mygame` and `My Mobile Game` are placeholders: `init.mjs --config` treats them as absent and derives `appName`/`appId` from your `game.json` idea, logging the derivation. If `capacitor.config.json` already contains real values that differ from `game.json`, init stops (exit 1) naming both — fix one side to match or use a new empty folder; it never builds one identity while printing another.
 - `appName` — display name for the app icon
 - `webDir` — must be `"dist"` (the Vite build output)
 

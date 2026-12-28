@@ -42,8 +42,8 @@ node %USERPROFILE%\.agents\skills\mobile-game-init\init.mjs --app-id com.yournam
 
 ## Arguments
 
-- `--app-id` (default: `com.example.mygame`) — reverse-domain bundle ID
-- `--app-name` (default: "My Mobile Game") — display name
+- `--app-id` — reverse-domain bundle ID. Defaults to `com.example.mygame`, which `init.mjs --config` treats as a placeholder and derives from your `game.json` idea instead.
+- `--app-name` — display name. Defaults to `My Mobile Game`, which `init.mjs --config` treats as a placeholder and derives from your `game.json` idea instead.
 
 ## Requirements
 
