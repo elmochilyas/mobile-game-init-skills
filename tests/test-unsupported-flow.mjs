@@ -7,8 +7,9 @@
 //     unsupportedNext question is asked; only a supported/experimental
 //     setup (original inference or the picked 2D reframe) gets confirmSetup
 //   - never suggest Phaser for a 3D idea: rules.mjs advice for 3D answers
-//     names a 3D engine and never mentions Phaser; the SKILL.md text and
-//     the engine-advice option say so explicitly
+//     names a 3D engine and never mentions Phaser; the SKILL.md text says so
+//     explicitly, while user-visible option descriptions carry no agent-only
+//     rule notes
 //   - mobile-game-router SKILL.md mirrors the same branch
 //   - unsupportedNext is a meta-question, not a game.json answers field
 //
@@ -50,7 +51,8 @@ for (const option of unsupportedNext.options) {
 const [reframe, engineAdvice, stop] = unsupportedNext.options
 assert.match(reframe.description, /2D/, 'reframe-2d describes a supported 2D version')
 assert.match(engineAdvice.description, /engine that fits/i, 'engine-advice describes an engine that fits the original idea')
-assert.match(engineAdvice.description, /never Phaser/i, 'engine-advice: never Phaser for a 3D idea')
+assert.ok(!/phaser/i.test(engineAdvice.description),
+  `engine-advice description is user-visible and must not carry the agent-only "never Phaser" rule: ${engineAdvice.description}`)
 assert.match(stop.description, /nothing/i, 'stop choice generates/writes nothing')
 console.log('[PASS] questions.json unsupportedNext: one question, 3 choices (2D version / engine advice / stop), recommended-first')
 

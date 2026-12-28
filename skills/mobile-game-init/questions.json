@@ -19,12 +19,12 @@
         {
           "value": "use-inferred",
           "label": "Use this setup (Recommended)",
-          "description": "Proceed with the inferred answers, app name/id shown in the summary, and stated defaults."
+          "description": "Proceed with the inferred answers shown in the summary and the stated defaults."
         },
         {
           "value": "adjust",
           "label": "Adjust a field",
-          "description": "Name the field to change; only that question is asked next."
+          "description": "Name the field to change; you'll be asked about just that field next."
         }
       ],
       "default": "use-inferred"
@@ -38,12 +38,12 @@
         {
           "value": "reframe-2d",
           "label": "2D version (Recommended)",
-          "description": "Drop the unsupported parts and continue as a supported 2D, single-device Android game (runner template or experimental blank starter)."
+          "description": "A supported 2D, single-device Android version of the idea (runner template or experimental blank starter)."
         },
         {
           "value": "engine-advice",
           "label": "Engine advice",
-          "description": "Stop here and get advice on an engine that fits the original idea (for 3D: a 3D engine, never Phaser) — nothing generated."
+          "description": "Stop here and get advice on an engine that fits the original idea — nothing generated."
         },
         {
           "value": "stop",
@@ -86,7 +86,7 @@
         {
           "value": "2d",
           "label": "2D (Recommended)",
-          "description": "Side or top-down view — the generated path."
+          "description": "Side or top-down view — the supported path for generated projects."
         },
         {
           "value": "3d",
@@ -115,7 +115,7 @@
         {
           "value": "online",
           "label": "Online multiplayer",
-          "description": "Advice only: needs a server backend, excluded from templates."
+          "description": "Advice only: needs a server backend, so it isn't generated."
         }
       ],
       "default": "single"
@@ -134,12 +134,12 @@
         {
           "value": ["android", "ios"],
           "label": "Android + iOS",
-          "description": "Android generated; iOS is advice-only in phase 1."
+          "description": "Android is generated; iOS is advice only."
         },
         {
           "value": ["ios"],
           "label": "iOS, web, or desktop",
-          "description": "Advice only unless android is also selected — type the exact platform(s)."
+          "description": "Advice only unless Android is also selected."
         }
       ],
       "default": ["android"]

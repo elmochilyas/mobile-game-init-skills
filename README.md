@@ -119,6 +119,11 @@ Only pass `--templates` if you moved the scaffold skill; it points at the siblin
 
 `install-commands.mjs` writes the explicit command for all six agents above. Only the OpenCode path is executed on this machine; the other agents' files are covered by tests, not live agent runs. Copilot CLI and Cursor invoke the wrapper as `/init-mobile-game`; Codex uses `$init-mobile-game` or `/skills`.
 
+## Status
+
+- **Tested:** one physical Android phone (Samsung SM-S911B) and OpenCode (v2.6.1) — end-to-end setup, build, install, and the question flow.
+- **Not yet tested:** cheap/low-end Android phones, other agents (Claude Code, Copilot CLI, Codex, Cursor, Gemini CLI), and other users on other machines.
+
 ## Known limits
 
 - **No cheap-phone test yet** — performance targets 60 fps on low-end Android devices, but the test environment has no low-end phone to verify against.
@@ -130,6 +135,7 @@ Only pass `--templates` if you moved the scaffold skill; it points at the siblin
 | Symptom | Cause / fix |
 |---|---|
 | `mobile-game-init` doesn't trigger; agent writes a web game itself | Another instruction (e.g. greenfield/autonomous mode) overrode asking, or the installed pack is stale. Update/reinstall the pack, run `install-commands.mjs`, or re-state: "Load mobile-game-init, ask before coding." 3D, online, and browser-sounding ideas are in scope too, not a reason to skip the skill. |
+| Setup questions are skipped or overridden by a plugin | Plugins that act automatically in empty folders (such as Vercel's) may override the setup questions. Disable that plugin for the project folder, or use `/init-mobile-game` to start the question-first flow explicitly. |
 | `/init-mobile-game` is not recognized | Run `node ~/.agents/skills/mobile-game-init/install-commands.mjs`, then restart or reload the agent. On Codex use `$init-mobile-game` or `/skills` — Codex has no custom slash commands. |
 | Phone unauthorized / offline | Authorize the computer on the phone (USB debugging prompt), check `adb devices` shows `device`, re-run. |
 | `sdkmanager` XML warning | Harmless XML logging from the Android SDK tools; the init flow still works if packages are installed. |
