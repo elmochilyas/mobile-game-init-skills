@@ -193,41 +193,52 @@ async function testRunner(browser, distDir, variant) {
     const tapFraction = async (fx, fy) => page.touchscreen.tap(box.x + fx * box.width, box.y + fy * box.height)
     const compsOf = async (color, minCount) => colorComponents(await screenshot(page), box, COLORS[color], 16, minCount)
 
-    // Obstacles + coins exist and move left.
-    const firstEncounter = await waitFor(page, async () => {
-      const obstacles = (await compsOf('obstacle', 150)).filter((c) => c.height >= 25)
-      const coins = (await compsOf('coin', 60)).filter((c) => c.width >= 8 && c.width <= 45)
-      return obstacles.length > 0 && coins.length > 0 ? { obstacles, coins } : null
-    }, 8000, 'an obstacle and a coin on screen')
-    const obstacleA = firstEncounter.obstacles.reduce((a, b) => (a.minX < b.minX ? a : b))
-    const coinA = firstEncounter.coins.reduce((a, b) => (a.minX < b.minX ? a : b))
+    // One screenshot per sample, all colours from the same frame. (Taking a
+    // fresh screenshot per colour is slow in CI and lets the game overtake
+    // the test — the obstacle would kill the player before a later probe.)
+    const sampleAll = async () => {
+      const img = await screenshot(page)
+      return {
+        obstacles: colorComponents(img, box, COLORS.obstacle, 16, 150).filter((c) => c.height >= 25),
+        coins: colorComponents(img, box, COLORS.coin, 16, 60).filter((c) => c.width >= 8 && c.width <= 45),
+        player: colorComponents(img, box, COLORS.player, 16, 200)[0] ?? null,
+      }
+    }
+    const leftmost = (list) => list.reduce((a, b) => (a.minX < b.minX ? a : b))
+    const nearestTo = (list, prev) => (list.length ? list.reduce((best, c) => (Math.abs(c.minX - prev.minX) < Math.abs(best.minX - prev.minX) ? c : best)) : null)
 
-    await page.waitForTimeout(450)
-    const secondEncounter = await waitFor(page, async () => {
-      const obstacles = (await compsOf('obstacle', 150)).filter((c) => c.height >= 25)
-      const coins = (await compsOf('coin', 60)).filter((c) => c.width >= 8 && c.width <= 45)
-      const nearest = (list, prev) => list.length ? list.reduce((best, c) => (Math.abs(c.minX - prev.minX) < Math.abs(best.minX - prev.minX) ? c : best)) : null
-      const obstacleB = nearest(obstacles, obstacleA); const coinB = nearest(coins, coinA)
-      return obstacleB && coinB ? { obstacleB, coinB } : null
-    }, 8000, 'the same obstacle and coin a moment later')
-    assert.ok(secondEncounter.obstacleB.minX < obstacleA.minX - 25,
-      `obstacle must move left: x ${obstacleA.minX} -> ${secondEncounter.obstacleB.minX}`)
-    assert.ok(secondEncounter.coinB.minX < coinA.minX - 25,
-      `coin must move left: x ${coinA.minX} -> ${secondEncounter.coinB.minX}`)
-    console.log(`[PASS] ${variant.id}: obstacles and coins move left`)
-
-    // Tap jumps. Sample for ~900ms and assert on the highest point reached:
-    // a single screenshot at a fixed delay can miss the jump apex.
-    const playerBefore = await waitFor(page, async () => (await compsOf('player', 200))[0] ?? null, 8000, 'the player on screen')
+    // Baseline sample early (player still alive and settled), then tap BETWEEN
+    // the two movement samples so the obstacle cannot end the run first.
+    const first = await waitFor(page, async () => {
+      const s = await sampleAll()
+      return s.obstacles.length > 0 && s.coins.length > 0 && s.player ? s : null
+    }, 8000, 'obstacle, coin and player on screen together')
+    const obstacleA = leftmost(first.obstacles)
+    const coinA = leftmost(first.coins)
+    const playerBefore = first.player
+    const sampleAAt = Date.now()
     const hintBeforeTap = await page.locator('#hint').innerText()
     await tapFraction(0.5, 0.5)
-    let minPlayerY = Infinity
-    const jumpDeadline = Date.now() + 900
-    while (Date.now() < jumpDeadline && minPlayerY >= playerBefore.centerY - 25) {
-      const comps = await compsOf('player', 200)
-      if (comps.length > 0) minPlayerY = Math.min(minPlayerY, comps[0].centerY)
-      await page.waitForTimeout(100)
+
+    // Sample for ~1200ms: capture the movement sample >=450ms after baseline
+    // and the highest jump point, whichever screenshots we manage to get.
+    let obstacleB = null; let coinB = null; let minPlayerY = Infinity
+    const sampleDeadline = Date.now() + 1200
+    while (Date.now() < sampleDeadline && (!obstacleB || !coinB || minPlayerY >= playerBefore.centerY - 25)) {
+      const s = await sampleAll()
+      if (s.player) minPlayerY = Math.min(minPlayerY, s.player.centerY)
+      if (!obstacleB && Date.now() - sampleAAt >= 450) {
+        obstacleB = nearestTo(s.obstacles, obstacleA)
+        coinB = nearestTo(s.coins, coinA)
+      }
+      await page.waitForTimeout(75)
     }
+    assert.ok(obstacleB && coinB, 'obstacle and coin still tracked after 450ms')
+    assert.ok(obstacleB.minX < obstacleA.minX - 25,
+      `obstacle must move left: x ${obstacleA.minX} -> ${obstacleB.minX}`)
+    assert.ok(coinB.minX < coinA.minX - 25,
+      `coin must move left: x ${coinA.minX} -> ${coinB.minX}`)
+    console.log(`[PASS] ${variant.id}: obstacles and coins move left`)
     assert.ok(minPlayerY < playerBefore.centerY - 25,
       `tap must jump (player y ${playerBefore.centerY} -> min ${minPlayerY}; hint before tap: "${hintBeforeTap}")`)
     console.log(`[PASS] ${variant.id}: tap jumps`)
