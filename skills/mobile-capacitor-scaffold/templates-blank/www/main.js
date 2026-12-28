@@ -116,6 +116,9 @@ class PlayScene extends Phaser.Scene {
     }).setOrigin(0.5)
 
     this.pauseButton = makeButton(this, CONFIG.width - 16, 36, '❚❚ Pause', () => this.pauseGame())
+    // Anchor by the right edge (not the centre) at width-16, so the button
+    // is fully on screen in both portrait and landscape.
+    this.pauseButton.setOrigin(1, 0.5)
 
     this.statusText = this.add.text(CONFIG.width / 2, CONFIG.height * 0.80, '', {
       fontSize: '18px', color: '#38bdf8',
@@ -141,7 +144,10 @@ class PlayScene extends Phaser.Scene {
     this.input.on('pointerdown', (pointer) => {
       if (this.paused) return
       // Ignore taps on the pause button itself (it pauses via its own handler)
-      if (pointer && pointer.x > CONFIG.width - 130 && pointer.y < 80) return
+      if (pointer) {
+        const pb = this.pauseButton.getBounds()
+        if (pointer.x >= pb.x && pointer.x <= pb.x + pb.width && pointer.y >= pb.y && pointer.y <= pb.y + pb.height) return
+      }
       this.taps++
       this.countText.setText(`Taps: ${this.taps}`)
     })

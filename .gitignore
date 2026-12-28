@@ -15,5 +15,6 @@ keystore.properties
 .DS_Store
 Thumbs.db
 coverage/
+.tmp-playwright-*/
 *.log
 npm-debug.log*
