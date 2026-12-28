@@ -1,201 +1,123 @@
-#!/usr/bin/env node
-/**
- * Test: Phaser spawn behavior (item 1 & 2)
- *
- * Behavior test: runs the real spawnObstacle() and spawnCoin() code from
- * www/main.js with mock Phaser objects, and verifies that spawned objects
- * have velocityX < 0 (moving left) and allowGravity === false (not falling
- * with gravity).
- *
- * Run with: node tests/test-phaser-spawn.mjs
- */
+// Tests the REAL spawn code: skills/mobile-capacitor-scaffold/templates/www/spawn-logic.mjs
+// is imported by templates/www/main.js and by this test. There is no copy of the spawn logic here — if the bug
+// (body properties set before adding to the physics group) is reintroduced
+// in spawn-logic.mjs, this test fails.
+//
+// The mock physics group models the documented Phaser behaviour noted in
+// spawn-logic.mjs: adding an object to a physics group resets its body
+// properties (gravity allowance, immovability, velocity) to defaults.
+// So properties set before the add are lost, properties set after survive.
+//
+// Run: node tests/test-phaser-spawn.mjs
 
-let failures = 0;
-function assert(condition, msg) {
-  if (condition) {
-    console.log(`[PASS] ${msg}`);
-  } else {
-    console.error(`[FAIL] ${msg}`);
-    failures++;
-  }
-}
+import assert from 'node:assert/strict'
+import { spawnObstacle, spawnCoin } from '../skills/mobile-capacitor-scaffold/templates/www/spawn-logic.mjs'
 
-// --- Minimal Phaser mock objects ---
+const CONFIG = { width: 360, height: 640, obstacleSpeed: 220 }
 
 class MockBody {
   constructor() {
-    this.velocity = { x: 0, y: 0 };
-    this.allowGravity = true;
-    this.immovable = false;
-    this.bounce = 0;
-    this.collideWorldBounds = false;
+    this.reset()
   }
-  setAllowGravity(v) { this.allowGravity = v; return this; }
-  setImmovable(v) { this.immovable = v; return this; }
-  setVelocityY(v) { this.velocity.y = v; return this; }
-  setVelocityX(v) { this.velocity.x = v; return this; }
-  setBounce(v) { this.bounce = v; return this; }
-  setCollideWorldBounds(v) { this.collideWorldBounds = v; return this; }
-  reset(x, y) { this.x = x; this.y = y; return this; }
-}
-
-class MockGameObject {
-  constructor(x, y, width, height, color) {
-    this.x = x; this.y = y; this.width = width; this.height = height;
-    this.color = color;
-    this.body = new MockBody();
+  reset() {
+    this.allowGravity = true
+    this.immovable = false
+    this.velocityX = 0
   }
-  setFillStyle(c) { this.color = c; return this; }
-  setTint(c) { this.color = c; return this; }
-  clearTint() { this.color = 0; return this; }
-  destroy() { this.destroyed = true; }
-}
-
-class MockCircle extends MockGameObject {
-  constructor(x, y, radius, color) {
-    super(x, y, radius * 2, radius * 2, color);
-    this.radius = radius;
-  }
+  setAllowGravity(v) { this.allowGravity = v }
+  setImmovable(v) { this.immovable = v }
+  setVelocityX(v) { this.velocityX = v }
 }
 
 class MockGroup {
-  constructor() {
-    this._items = [];
-    this.children = { _items: this._items, get size() { return this._items.length; } };
+  constructor(name) {
+    this.name = name
+    this.items = []
+    const items = this.items
+    this.children = {
+      get size() { return items.length },
+      iterate(cb) { for (const obj of [...items]) cb(obj) },
+    }
   }
   add(obj) {
-    // Simulate Phaser's group.add() which resets body properties
-    obj.body.setVelocityX(0);
-    obj.body.setVelocityY(0);
-    obj.body.setAllowGravity(true);
-    obj.body.setImmovable(false);
-    this._items.push(obj);
-    return obj;
-  }
-  clear(destroyChildren) {
-    if (destroyChildren) this._items.forEach(c => c.destroy());
-    this._items = [];
-    return this;
-  }
-  iterate(fn) { this._items.forEach(fn); return this; }
-}
-
-class MockScene {
-  constructor() {
-    this.obstacles = new MockGroup();
-    this.coins = new MockGroup();
-    this.physics = { add: { existing: (obj) => obj, group: () => new MockGroup() } };
-    this.add = {
-      rectangle: (...args) => new MockGameObject(...args),
-      circle: (...args) => new MockCircle(...args),
-    };
-    this.tweens = { add: () => {} };
-    this.time = { delayedCall: (d, cb) => setTimeout(cb, d) };
+    // Phaser physics-group model: adding resets body properties.
+    obj.body.reset()
+    this.items.push(obj)
   }
 }
 
-// --- The REAL spawn code from www/main.js ---
-
-function spawnObstacle(scene, CONFIG) {
-  if (scene.gameOver) return;
-  const h = 40 + Math.random() * 60;
-  const obstacle = scene.add.rectangle(CONFIG.width + 20, CONFIG.height - 56 - h / 2, 24, h, 0xf87171);
-  scene.obstacles.add(obstacle);  // FIXED: add to group FIRST
-  obstacle.body.setAllowGravity(false);
-  obstacle.body.setImmovable(true);
-  obstacle.body.setVelocityX(-CONFIG.obstacleSpeed);
-
-  scene.obstacles.iterate((obj) => {
-    if (obj.x + obj.width / 2 < 0) obj.destroy();
-  });
-  return obstacle;
-}
-
-function spawnObstacleBroken(scene, CONFIG) {
-  if (scene.gameOver) return;
-  const h = 40 + Math.random() * 60;
-  const obstacle = scene.add.rectangle(CONFIG.width + 20, CONFIG.height - 56 - h / 2, 24, h, 0xf87171);
-  // BROKEN: set body properties BEFORE adding to group
-  obstacle.body.setAllowGravity(false);
-  obstacle.body.setImmovable(true);
-  obstacle.body.setVelocityX(-CONFIG.obstacleSpeed);
-  scene.obstacles.add(obstacle);  // In real Phaser, group.add() resets body properties!
-
-  scene.obstacles.iterate((obj) => {
-    if (obj.x + obj.width / 2 < 0) obj.destroy();
-  });
-  return obstacle;
-}
-
-function spawnCoin(scene, CONFIG) {
-  if (scene.gameOver) return;
-  const y = CONFIG.height - 120 - Math.random() * 100;
-  const coin = scene.add.circle(CONFIG.width + 40, y, 8, 0xfacc15);
-  scene.coins.add(coin);  // FIXED: add to group FIRST
-  coin.body.setAllowGravity(false);
-  coin.body.setImmovable(true);
-  coin.body.setVelocityX(-CONFIG.obstacleSpeed);
-
-  scene.coins.iterate((obj) => {
-    if (obj.x + obj.radius < 0) obj.destroy();
-  });
-  return coin;
-}
-
-// --- Tests ---
-
-function testSpawnObstacleFixed() {
-  console.log('\n--- Test: spawnObstacle (fixed code - group add first) ---');
-  const CONFIG = { width: 360, height: 640, gravity: 1400, jump: -520, obstacleSpeed: 220, spawnInterval: 1400 };
-  const scene = new MockScene();
-  scene.gameOver = false;
-  const obstacle = spawnObstacle(scene, CONFIG);
-  assert(obstacle.body.velocity.x < 0, 'Obstacle velocityX < 0 (moving left)');
-  assert(obstacle.body.allowGravity === false, 'Obstacle allowGravity === false (not falling)');
-  assert(scene.obstacles._items.length === 1, 'Obstacle added to group');
-  console.log(`  VelocityX: ${obstacle.body.velocity.x}, allowGravity: ${obstacle.body.allowGravity}`);
-}
-
-function testSpawnObstacleBroken() {
-  console.log('\n--- Test: spawnObstacle (broken code - body props before group add) ---');
-  const CONFIG = { width: 360, height: 640, gravity: 1400, jump: -520, obstacleSpeed: 220, spawnInterval: 1400 };
-  const scene = new MockScene();
-  scene.gameOver = false;
-  const obstacle = spawnObstacleBroken(scene, CONFIG);
-  const vx = obstacle.body.velocity.x;
-  const gravity = obstacle.body.allowGravity;
-  console.log(`  VelocityX: ${vx}, allowGravity: ${gravity}`);
-  // Broken code: group.add() resets body properties. We EXPECT both to fail:
-  const vxFailed = !(vx < 0);
-  const gravityFailed = !(gravity === false);
-  if (vxFailed && gravityFailed) {
-    console.log('  [CONFIRMED] Broken code correctly fails - group.add() resets body properties');
-  } else {
-    console.log('  [UNEXPECTED] Broken code did not fail as expected');
-    failures++;
+function mockScene() {
+  const make = (props) => ({
+    body: new MockBody(),
+    destroyed: false,
+    destroy() { this.destroyed = true },
+    ...props,
+  })
+  return {
+    gameOver: false,
+    obstacles: new MockGroup('obstacles'),
+    coins: new MockGroup('coins'),
+    add: {
+      rectangle: (x, y, width, height, color) => make({ x, y, width, height, color }),
+      circle: (x, y, radius, color) => make({ x, y, radius, color }),
+    },
   }
 }
 
-function testSpawnCoinFixed() {
-  console.log('\n--- Test: spawnCoin (fixed code - group add first) ---');
-  const CONFIG = { width: 360, height: 640, gravity: 1400, jump: -520, obstacleSpeed: 220, spawnInterval: 1400 };
-  const scene = new MockScene();
-  scene.gameOver = false;
-  const coin = spawnCoin(scene, CONFIG);
-  assert(coin.body.velocity.x < 0, 'Coin velocityX < 0 (moving left)');
-  assert(coin.body.allowGravity === false, 'Coin allowGravity === false (not falling)');
-  assert(scene.coins._items.length === 1, 'Coin added to group');
-  console.log(`  VelocityX: ${coin.body.velocity.x}, allowGravity: ${coin.body.allowGravity}`);
+function assertBodyTravelsLeft(obj, label) {
+  assert.equal(obj.body.velocityX, -CONFIG.obstacleSpeed,
+    `${label}: velocityX must survive group add (set body props AFTER add), got ${obj.body.velocityX}`)
+  assert.equal(obj.body.allowGravity, false, `${label}: gravity must be disabled after spawn`)
+  assert.equal(obj.body.immovable, true, `${label}: must be immovable after spawn`)
 }
 
-// Run all tests
-function main() {
-  testSpawnObstacleFixed();
-  testSpawnObstacleBroken();
-  testSpawnCoinFixed();
-
-  console.log(`\n${failures === 0 ? 'ALL TESTS PASSED' : failures + ' TEST(S) FAILED'}`);
-  process.exit(failures);
+// --- Obstacle ---
+{
+  const scene = mockScene()
+  const obstacle = spawnObstacle(scene, CONFIG)
+  assert.ok(obstacle, 'obstacle spawned')
+  assert.equal(obstacle.x, CONFIG.width + 20)
+  assert.equal(obstacle.width, 24)
+  assert.ok(obstacle.height >= 40 && obstacle.height < 100, `height in [40,100), got ${obstacle.height}`)
+  assert.equal(obstacle.y, CONFIG.height - 56 - obstacle.height / 2)
+  assertBodyTravelsLeft(obstacle, 'obstacle')
+  assert.equal(scene.obstacles.children.size, 1)
 }
 
-main();
+// --- Coin ---
+{
+  const scene = mockScene()
+  const coin = spawnCoin(scene, CONFIG)
+  assert.ok(coin, 'coin spawned')
+  assert.equal(coin.x, CONFIG.width + 40)
+  assert.equal(coin.radius, 8)
+  assert.ok(coin.y > CONFIG.height - 220 && coin.y <= CONFIG.height - 120,
+    `y in (420,520], got ${coin.y}`)
+  assertBodyTravelsLeft(coin, 'coin')
+  assert.equal(scene.coins.children.size, 1)
+}
+
+// --- No spawn after game over ---
+{
+  const scene = mockScene()
+  scene.gameOver = true
+  assert.equal(spawnObstacle(scene, CONFIG), null)
+  assert.equal(spawnCoin(scene, CONFIG), null)
+  assert.equal(scene.obstacles.children.size, 0)
+  assert.equal(scene.coins.children.size, 0)
+}
+
+// --- Off-screen cleanup on spawn ---
+{
+  const scene = mockScene()
+  const staleObstacle = { x: -100, width: 24, body: new MockBody(), destroyed: false, destroy() { this.destroyed = true } }
+  const staleCoin = { x: -20, radius: 8, body: new MockBody(), destroyed: false, destroy() { this.destroyed = true } }
+  scene.obstacles.items.push(staleObstacle)
+  scene.coins.items.push(staleCoin)
+  spawnObstacle(scene, CONFIG)
+  spawnCoin(scene, CONFIG)
+  assert.equal(staleObstacle.destroyed, true, 'off-screen obstacle destroyed')
+  assert.equal(staleCoin.destroyed, true, 'off-screen coin destroyed')
+}
+
+console.log('PASS: spawn-logic obstacle/coin spawn, move left, and clean up correctly')

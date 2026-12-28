@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { App } from '@capacitor/app'
 import { destroyOffScreenCoins, shouldRespawnCoin } from './coin-logic.mjs'
+import { spawnObstacle as spawnObstacleImpl, spawnCoin as spawnCoinImpl } from './spawn-logic.mjs'
 
 const CONFIG = {
   width: 360,
@@ -201,46 +202,13 @@ class GameScene extends Phaser.Scene {
     if (hint) hint.textContent = 'Paused — tap to resume'
   }
 
+  // Spawn implementations live in spawn-logic.mjs (shared with the tests).
   spawnObstacle() {
-    if (this.gameOver) return
-    const h = 40 + Math.random() * 60
-    const obstacle = this.add.rectangle(
-      CONFIG.width + 20,
-      CONFIG.height - 56 - h / 2,
-      24,
-      h,
-      0xf87171
-    )
-    // Add to group FIRST, then set body properties — adding to a physics
-    // group resets body properties, so they must be set after.
-    this.obstacles.add(obstacle)
-    obstacle.body.setAllowGravity(false)
-    obstacle.body.setImmovable(true)
-    obstacle.body.setVelocityX(-CONFIG.obstacleSpeed)
-
-    this.obstacles.children.iterate((obj) => {
-      if (obj.x + obj.width / 2 < 0) {
-        obj.destroy()
-      }
-    })
+    return spawnObstacleImpl(this, CONFIG)
   }
 
   spawnCoin() {
-    if (this.gameOver) return
-    const y = CONFIG.height - 120 - Math.random() * 100
-    const coin = this.add.circle(CONFIG.width + 40, y, 8, 0xfacc15)
-    // Add to group FIRST, then set body properties — adding to a physics
-    // group resets body properties, so they must be set after.
-    this.coins.add(coin)
-    coin.body.setAllowGravity(false)
-    coin.body.setImmovable(true)
-    coin.body.setVelocityX(-CONFIG.obstacleSpeed)
-
-    this.coins.children.iterate((obj) => {
-      if (obj.x + obj.radius < 0) {
-        obj.destroy()
-      }
-    })
+    return spawnCoinImpl(this, CONFIG)
   }
 
   collectCoin(player, coin) {
