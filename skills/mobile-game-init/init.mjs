@@ -6,6 +6,16 @@
  *
  *   node <skill-dir>/skills/mobile-game-init/init.mjs --app-id com.your.mygame --app-name "My Game"
  *
+ * Or question-driven mode with a validated game.json (see SKILL.md / interview.mjs):
+ *
+ *   node <skill-dir>/skills/mobile-game-init/init.mjs --config game.json
+ *
+ * --config mode validates first, then routes via rules.mjs: runner ->
+ * supported Phaser+Capacitor template, other 2D genres -> experimental blank
+ * starter, unsupported -> advice only, exit code 2, nothing generated.
+ * Invalid config exits 1 and also generates nothing. Without --config the
+ * original command above behaves exactly as before.
+ *
  * Steps (all idempotent — safe to re-run):
  *   1. Check tools (Node 24+, JDK 21, Android SDK 37, adb, sdkmanager, JAVA_HOME, ANDROID_HOME)
  *   2. Copy templates into project (never overwrites existing user files)
@@ -19,6 +29,9 @@
 import { execSync } from 'child_process'
 import { existsSync, mkdirSync, copyFileSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs'
 import { join, resolve, dirname } from 'path'
+import { decidePath } from './rules.mjs'
+import { validateGameConfig } from './validate-config.mjs'
+import { renderGameDoc, writeGameDoc } from './game-doc.mjs'
 
 const SCRIPT_DIR = dirname(resolve(process.argv[1] || '.'))
 const args = process.argv.slice(2)
@@ -40,13 +53,19 @@ while (i < args.length) {
   i++
 }
 const PROJECT_ROOT = resolve(values.project ?? process.cwd())
-// Single copy of templates lives in mobile-capacitor-scaffold/templates/.
+// Templates live in mobile-capacitor-scaffold/: templates/ is the supported
+// runner set, templates-blank/ is the experimental blank starter.
 // Resolution order:
-// 1. --templates <path> if provided
-// 2. SCRIPT_DIR/../mobile-capacitor-scaffold/templates/ (when run from skill pack repo)
-const TEMPLATES_DIR = resolve(values.templates ?? join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
-const APP_ID = values['app-id'] ?? 'com.example.mygame'
-const APP_NAME = values['app-name'] ?? 'My Mobile Game'
+// 1. --templates <path> if provided (wins in both modes)
+// 2. --config experimental -> ../mobile-capacitor-scaffold/templates-blank/
+// 3. SCRIPT_DIR/../mobile-capacitor-scaffold/templates/ (default, unchanged)
+let TEMPLATES_DIR = resolve(values.templates ?? join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
+// Precedence: explicit CLI flags > game.json > defaults (resolved in loadConfig).
+let APP_ID = values['app-id'] ?? 'com.example.mygame'
+let APP_NAME = values['app-name'] ?? 'My Mobile Game'
+// --config state (null in the original no-config command path)
+let gameConfig = null
+let gameDecision = null
 
 let failures = 0
 let warnings = 0
@@ -55,6 +74,56 @@ function log(msg)  { console.log(msg) }
 function ok(msg)   { console.log('[OK]  ' + msg) }
 function warn(msg) { console.log('[WARN] ' + msg); warnings++ }
 function err(msg)  { console.error('[ERR] ' + msg); failures++ }
+
+// ============================================================
+// --config game.json: load, validate, decide — BEFORE anything is generated.
+// Invalid config -> exit 1, nothing created. Unsupported -> advice, exit 2,
+// nothing created (not even the project dir or GAME.md).
+// ============================================================
+function loadConfig() {
+  if (!values.config) return
+  const configPath = resolve(values.config)
+  log(`\n== Config: ${configPath} ==`)
+  let rawText
+  try {
+    rawText = readFileSync(configPath, 'utf8')
+  } catch (e) {
+    console.error(`[ERR] Cannot read config ${configPath}: ${e.message}`)
+    process.exit(1)
+  }
+  let raw
+  try {
+    raw = JSON.parse(rawText)
+  } catch (e) {
+    console.error(`[ERR] Config is not valid JSON: ${e.message}`)
+    process.exit(1)
+  }
+  const { valid, errors, config } = validateGameConfig(raw)
+  if (!valid) {
+    console.error('[ERR] Invalid game config — nothing generated:')
+    for (const error of errors) console.error(`  - ${error}`)
+    process.exit(1)
+  }
+  gameConfig = config
+  gameDecision = decidePath(config.answers)
+  APP_ID = values['app-id'] ?? config.appId ?? APP_ID
+  APP_NAME = values['app-name'] ?? config.appName ?? APP_NAME
+  log(`Path: ${gameDecision.path}  Support: ${gameDecision.support}`)
+  log(`Reason: ${gameDecision.reason}`)
+  if (gameDecision.support === 'experimental') {
+    log('Experimental blank starter will be generated (title/pause/save/back button, no runner gameplay).')
+  }
+  for (const tip of gameDecision.advice) log(`  - ${tip}`)
+
+  if (gameDecision.support === 'unsupported') {
+    console.error('[ERR] Unsupported idea — advice only, nothing generated. Exit code 2.')
+    process.exit(2)
+  }
+
+  if (!values.templates && gameDecision.support === 'experimental') {
+    TEMPLATES_DIR = resolve(join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates-blank'))
+  }
+}
 
 function run(cmd, { cwd = PROJECT_ROOT, ignoreErrors = false } = {}) {
   try {
@@ -150,8 +219,15 @@ function scaffold() {
     err('Run init.mjs from inside skills/mobile-game-init/ or pass --templates <path>')
     process.exit(1)
   }
+  if (!existsSync(PROJECT_ROOT)) mkdirSync(PROJECT_ROOT, { recursive: true })
   copyDirRecursive(TEMPLATES_DIR, PROJECT_ROOT)
   ok(`Templates copied from ${TEMPLATES_DIR} (existing files not overwritten)`)
+  if (gameConfig && gameDecision && gameDecision.support !== 'unsupported') {
+    const result = writeGameDoc(PROJECT_ROOT, renderGameDoc(gameConfig, gameDecision))
+    if (result.action === 'written') ok('GAME.md generated from game.json')
+    else if (result.action === 'unchanged') ok('GAME.md already up to date')
+    else warn(`GAME.md already exists and differs (edited?) — wrote ${result.path} instead; GAME.md was NOT overwritten. Review ${result.path} and move it yourself if wanted.`)
+  }
 }
 
 // ============================================================
@@ -206,6 +282,60 @@ function addAndroid() {
   }
   run('npx cap add android')
   ok('Android platform added')
+}
+
+// ============================================================
+// Step 5b — Apply orientation (--config mode only)
+// Sets android:screenOrientation on MainActivity in the generated
+// AndroidManifest.xml, and matches the web shell canvas size + lock in
+// www/main.js. Re-running with the same orientation is a no-op.
+// ============================================================
+function applyOrientation() {
+  if (!gameConfig) return
+  const orientation = gameConfig.answers.orientation ?? 'portrait'
+  log('\n== Step 5b: Apply orientation ==')
+  const width = orientation === 'landscape' ? 640 : 360
+  const height = orientation === 'landscape' ? 360 : 640
+
+  // Web shell: canvas CONFIG + orientation lock (both template main.js
+  // files use the same width/height lines and lock('portrait') call).
+  const mainPath = join(PROJECT_ROOT, 'www', 'main.js')
+  if (existsSync(mainPath)) {
+    const before = readFileSync(mainPath, 'utf8')
+    let content = before.replace(/width:\s*\d+,\s*\n(\s*)height:\s*\d+,/, `width: ${width},\n$1height: ${height},`)
+    content = content.replace(/lock\('(?:portrait|landscape)'\)/, `lock('${orientation}')`)
+    if (content !== before) {
+      writeFileSync(mainPath, content, 'utf8')
+      ok(`www/main.js: canvas ${width}x${height}, orientation lock '${orientation}'`)
+    } else {
+      log(`  (www/main.js already ${orientation})`)
+    }
+  }
+
+  // Android project: MainActivity screenOrientation in the manifest.
+  const manifestPath = join(PROJECT_ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')
+  if (!existsSync(manifestPath)) {
+    warn(`AndroidManifest not found at ${manifestPath} — skipping manifest orientation`)
+    return
+  }
+  const manifest = readFileSync(manifestPath, 'utf8')
+  const activityRe = /<activity\b[^>]*MainActivity[^>]*>/
+  if (!activityRe.test(manifest)) {
+    warn('MainActivity <activity> not found in AndroidManifest.xml — skipping manifest orientation')
+    return
+  }
+  const updated = manifest.replace(activityRe, (tag) => {
+    if (/android:screenOrientation="[^"]*"/.test(tag)) {
+      return tag.replace(/android:screenOrientation="[^"]*"/, `android:screenOrientation="${orientation}"`)
+    }
+    return tag.replace(/\s*>$/, ` android:screenOrientation="${orientation}">`)
+  })
+  if (updated !== manifest) {
+    writeFileSync(manifestPath, updated, 'utf8')
+    ok(`AndroidManifest.xml: MainActivity screenOrientation="${orientation}"`)
+  } else {
+    log(`  (AndroidManifest already ${orientation})`)
+  }
 }
 
 // ============================================================
@@ -270,6 +400,9 @@ function installOnDevice() {
 async function main() {
   log('mobile-game-init — idempotent one-command setup')
   log(`Project root: ${PROJECT_ROOT}`)
+
+  loadConfig()
+  // App id/name after --config resolution (CLI flags > game.json > defaults)
   log(`App ID: ${APP_ID}`)
   log(`App name: ${APP_NAME}`)
 
@@ -278,6 +411,7 @@ async function main() {
   replacePlaceholders()
   installDeps()
   addAndroid()
+  applyOrientation()
   build()
   installOnDevice()
 

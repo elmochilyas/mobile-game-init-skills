@@ -30,7 +30,9 @@ This runs `skills/mobile-game-init/init.mjs`, which handles everything:
 
 All steps are idempotent — safe to re-run.
 
-All steps are idempotent — safe to re-run.
+## Question-driven start (new game idea)
+
+If the user describes a game idea ("I want to make a puzzle game", "turn this idea into a project"), route to `mobile-game-init` in question-driven mode: the agent asks up to 8 questions in chat (genre, dimension, players, platform multi-select, engine, core loop, orientation — "not sure" is fine and uses the stated default), writes `game.json`, and runs `init.mjs --config game.json`. Only the `runner` genre is supported (full template); other 2D genres generate an experimental blank starter (`GAME.md` says so); unsupported ideas exit 2 with advice and generate nothing. `interview.mjs` is the manual terminal equivalent.
 
 ## When to use
 
@@ -41,6 +43,7 @@ Starting or working on a mobile game project with Capacitor + web tech. Use this
 | You say | Loads |
 |---|---|
 | "init mobile game" / "set up my mobile game" | `mobile-game-init/init.mjs` (full onboarding) |
+| "I have a game idea" / "turn my idea into a game" | `mobile-game-init` question-driven mode (ask in chat → `game.json` → `init.mjs --config`) |
 | "create a new Capacitor mobile game" | `mobile-capacitor-scaffold` |
 | "build the Android APK / AAB" | `mobile-android-build` |
 | "test on my phone" | `mobile-device-test` |

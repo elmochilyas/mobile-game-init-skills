@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "idea": "Swap colorful gems to match three or more and clear the garden board",
+  "appName": "Gem Garden",
+  "appId": "com.example.gemgarden",
+  "answers": {
+    "genre": "puzzle",
+    "dimension": "2d",
+    "players": "single",
+    "platform": ["android", "ios"],
+    "enginePreference": "no-preference",
+    "coreLoop": "Swap adjacent gems to match three or more; cascades score combos and reaching the target score clears the level.",
+    "orientation": "landscape"
+  }
+}

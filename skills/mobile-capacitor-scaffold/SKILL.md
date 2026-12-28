@@ -27,7 +27,14 @@ npm init -y
 
 ### 2. Copy the templates
 
-Copy everything from `skills/mobile-capacitor-scaffold/templates/` into your project root:
+Two template sets live in this skill:
+
+| Set | Use when |
+|---|---|
+| `templates/` | The supported runner game (default; also the no-config `init.mjs` command) |
+| `templates-blank/` | Experimental blank starter for other 2D genres — title, pause, save, back button, **no runner gameplay** (selected automatically by `init.mjs --config` for experimental configs) |
+
+Copy everything from the chosen set into your project root (example uses the runner set):
 
 ```sh
 cp -r path/to/mobile-game-init-skills/skills/mobile-capacitor-scaffold/templates/* .
@@ -89,7 +96,7 @@ This runs Vite to build `www/` → `dist/`, then copies `dist/` into the native 
 - `capacitor.config.json` — Capacitor config with `webDir: "dist"`
 - `package.json` — dependencies + cross-platform npm scripts
 - `vite.config.js` — Vite build config
-- `www/index.html`, `www/main.js`, `www/style.css` — playable game shell (Phaser + canvas)
+- `www/index.html`, `www/main.js`, `www/style.css` — playable game shell (Phaser + canvas); the blank set's `main.js` is a starter shell (title/pause/save/back button, no gameplay) with no `coin-logic.mjs`/`spawn-logic.mjs`
 - `android/` native project (Gradle)
 - `ios/` native project (Xcode, macOS only)
 

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "idea": "Tap to jump over neon obstacles and grab coins in an endless runner",
+  "appName": "Neon Runner",
+  "appId": "com.example.neonrunner",
+  "answers": {
+    "genre": "runner",
+    "dimension": "2d",
+    "players": "single",
+    "platform": ["android"],
+    "enginePreference": "phaser",
+    "coreLoop": "Tap or press Space to jump and double-jump, dodge obstacles, collect coins; speed rises over time and crashing ends the run.",
+    "orientation": "portrait"
+  }
+}
