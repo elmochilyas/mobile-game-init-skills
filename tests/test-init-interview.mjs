@@ -37,7 +37,7 @@ function scriptedAsk(script) {
     'not sure',                             // dimension -> 2d
     'single',                               // players
     'android, ios',                         // platform (multi-select)
-    'not sure',                             // engine -> no-preference
+    'not sure',                             // engine -> phaser (recommended default in questions.json)
     'Tap to jump, grab coins, crash ends the run', // coreLoop
     'landscape',                            // orientation
   ])
@@ -48,7 +48,7 @@ function scriptedAsk(script) {
   assert.equal(answers.genre, 'runner', 'genre "not sure" defaults to runner')
   assert.equal(answers.dimension, '2d', 'dimension "not sure" defaults to 2d')
   assert.deepEqual(answers.platform, ['android', 'ios'])
-  assert.equal(answers.enginePreference, 'no-preference', 'engine "not sure" defaults to no-preference')
+  assert.equal(answers.enginePreference, 'phaser', 'engine "not sure" defaults to the recommended phaser option')
   const { valid, errors, config } = validateGameConfig(buildGameConfig(answers))
   assert.ok(valid, `interview config must validate: ${errors.join('; ')}`)
   const decision = decidePath(config.answers)

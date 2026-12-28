@@ -32,7 +32,7 @@ All steps are idempotent — safe to re-run.
 
 ## Question-driven start (new game idea)
 
-If the user describes a game idea ("I want to make a puzzle game", "turn this idea into a project"), route to `mobile-game-init` in question-driven mode: the agent asks up to 8 questions in chat (genre, dimension, players, platform multi-select, engine, core loop, orientation — "not sure" is fine and uses the stated default), writes `game.json`, and runs `init.mjs --config game.json`. Only the `runner` genre is supported (full template); other 2D genres generate an experimental blank starter (`GAME.md` says so); unsupported ideas exit 2 with advice and generate nothing. `interview.mjs` is the manual terminal equivalent.
+If the user describes a game idea ("I want to make a card game", "turn this idea into a project"), route to `mobile-game-init` first in question-driven mode: it reads the single `questions.json`, infers genre/dimension/players/platform from the idea, shows a short summary, and confirms it with one question (asked via the agent's question tool when available, plain text otherwise) before any code is written. It then writes `game.json` and runs `init.mjs --config game.json`. Only the `runner` genre is supported (full template); other 2D genres generate an experimental blank starter (`GAME.md` says so); unsupported ideas exit 2 with advice and generate nothing. `interview.mjs` is the manual terminal equivalent.
 
 ## When to use
 

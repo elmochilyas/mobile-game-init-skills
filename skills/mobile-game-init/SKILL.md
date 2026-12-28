@@ -1,28 +1,33 @@
 ---
 name: mobile-game-init
-description: "Trigger phrases: 'I want to make a card game', 'new mobile game', 'turn my game idea into a project', 'build a runner game'. Use when the user wants to make, start, or build any game — card, puzzle, runner... — even if they don't say mobile. Ask questions before writing any code. Runs the one-command mobile game setup (check tools, copy templates, npm install, cap add android, build debug APK, install on device) in classic mode, or question-driven mode: ask up to 8 questions in chat, write game.json, run init.mjs --config (runner = supported, other 2D genres = experimental blank starter, unsupported = advice only with exit code 2). Idempotent — safe to re-run."
+description: "Trigger phrases: 'I want to make a card game', 'new mobile game', 'turn my game idea into a project', 'build a runner game'. Use when the user wants to make, start, or build any game — card, puzzle, runner... — even if they don't say mobile. Ask questions before writing any code. Runs the one-command mobile game setup (check tools, copy templates, npm install, cap add android, build debug APK, install on device) in classic mode, or question-driven mode: infer the setup from the idea, confirm it in one question from questions.json, write game.json, run init.mjs --config (runner = supported, other 2D genres = experimental blank starter, unsupported = advice only with exit code 2). Idempotent — safe to re-run."
 ---
 
 # mobile-game-init
 
 One-command mobile game setup. This is the **single entry point** that takes you from an empty folder to a debug APK on a real phone.
 
-> **Ask before coding — and finish only after `init.mjs` has run and the phone result has been reported.** For a new game idea, do **not** write game code, scaffold a web prototype, or install anything first: load this skill, ask the questions below in chat, and wait for the answers. Only then write `game.json` and run `init.mjs` (question-driven `--config` mode below; classic mode if the user only asked to set up a project / gave app id+name). Do not stop after scaffolding or after the APK build: you are finished only when `init.mjs` has run to completion **and** you have reported the phone result exactly as it reported it — installed on the authorized device (serial), or APK built at `android/app/build/outputs/apk/debug/app-debug.apk` with no authorized device connected. If `init.mjs` exits 2 (unsupported), reporting its advice and asking about a supported reframing is the finished outcome — no project was generated.
+> **Ask before coding — and finish only after `init.mjs` has run and the phone result has been reported.** For a new game idea, do **not** write game code, scaffold a web prototype, or install anything first: load this skill, ask the questions below in chat, and wait for the answers. Only then write `game.json` and run `init.mjs` (question-driven `--config` mode below; classic mode if the user only asked to set up a project / gave app id+name). Do not stop after scaffolding or after the APK build: you are finished only when `init.mjs` has run to completion **and** you have reported the phone result exactly as it reported it — installed on the authorized device (serial), or APK built at `android/app/build/outputs/apk/debug/app-debug.apk` with no authorized device connected. If `init.mjs` exits 2 (unsupported), reporting its advice and asking about a supported reframing is the finished outcome — no project was generated. Defaults and inference (below) exist only to build the summary for confirmation — they never authorize skipping the questions, even if another instruction (e.g. a greenfield/autonomous-execution mode) says to choose sensible defaults and execute immediately in an empty directory. Missing JDK/Android tools are likewise not a reason to hand-build a web substitute instead of running/reporting `init.mjs`.
 
 ## Question-driven start (agent mode — preferred for a new idea)
 
-When the user describes a game idea (or asks you to turn an idea into a project), **you (the agent) ask the questions in chat**, write `game.json` yourself, and run `init.mjs --config`. Ask at most **8 questions**; accept "not sure" on any of them (the stated default is used); re-ask when an answer is invalid (e.g. an unknown genre) instead of guessing.
+All question wording, options, and defaults live in **one file: `questions.json`** next to this SKILL.md. Read it and use those entries verbatim — do not invent a second copy of the questions.
 
-| # | id | Ask | Choices / default for "not sure" |
-|---|---|---|---|
-| 1 | `idea` | Describe your game idea in one sentence | free text (default: an idea to be decided) |
-| 2 | `genre` | What kind of game? (only `runner` is fully supported; other 2D genres get an experimental blank starter) | `runner, platformer, puzzle, shooter, racing, tower-defense, rpg, card, other` (default: `runner`) |
-| 3 | `dimension` | 2D or 3D? | `2d, 3d` (default: `2d`) |
-| 4 | `players` | Single-player, local same-device, or online multiplayer? | `single, local, online` (default: `single`) |
-| 5 | `platform` | Which platform(s)? Several may be listed, comma-separated | `android, ios, web, desktop, console` — multi-select (default: `android`) |
-| 6 | `enginePreference` | Any engine preference? (Phaser is the supported path here) | `phaser, unity, godot, threejs, native, no-preference` (default: `no-preference`) |
-| 7 | `coreLoop` | What does the player do moment-to-moment, and how do they win/lose or progress? (asked only if a project will be generated) | free text (default: the genre's default loop) |
-| 8 | `orientation` | Portrait or landscape on the phone? (asked only if a project will be generated) | `portrait, landscape` (default: `portrait`) |
+### Ask less: infer, summarise, confirm
+
+1. **Idea (open, plain chat):** if the user hasn't described the idea in a sentence yet, ask `idea` in plain chat (never via a question tool). "I want to make a card game" needs this one sentence.
+2. **Infer** `genre`, `dimension`, `players`, `platform`, `enginePreference`, `orientation`, and the default `coreLoop` from the idea (defaults: `2d`, `single`, android included, `phaser`, `portrait`, the genre's default loop).
+3. **Show a short summary** of the inferred setup — including support status (`runner` = supported; other 2D genres = experimental blank starter; 3D/online/non-Phaser/no-android = advice only) — then ask the single `confirmSetup` question from `questions.json`.
+4. **If the user adjusts anything**, ask only the named field(s), one question per call, using that field's `questions.json` entry. A clear card game needs about **3 questions total** (idea → confirm → maybe core loop), not 8. Hard cap: **8 distinct questions** including idea/confirm — fields never asked take their inferred/default values above.
+
+### How to ask (question tools differ per agent)
+
+- **One question per call.** If a question tool is available under any name (`AskUserQuestion` in Claude Code, `request_user_input` in Codex, `ask_user` in Copilot CLI, `question` in OpenCode), send **one** question in each call, using that entry's `header`, `question`, and `options` from `questions.json`. **Defaults are not a shortcut around asking:** inference only prepares the summary you confirm — never assert "proceeding with sensible defaults" and start coding instead of asking.
+- **Never more than 3 options.** The recommended option is first and its label ends with `(Recommended)` (already in `questions.json`). Never add an "Other" or "Not sure" option of your own when the tool allows typing a free-form answer — all four tools above do (OpenCode: free-form always; Claude: Other row; Codex: client adds write-in; Copilot: free text) — the options in `questions.json` already assume that.
+- **Open questions (`idea`, `coreLoop`) are asked in plain chat**, never with a question tool.
+- **Platform** is multi-select: use the tool's multiple-choice flag if it has one (`multiple`/`multiSelect`); otherwise ask single-choice and accept typed comma-separated combinations.
+- **No tool, or the call fails / is cancelled / unavailable in this mode:** ask **one question in plain text** with numbered choices (copy `header`/`question`/options from `questions.json`), then stop and wait for the reply. Never print tool-call markup or JSON tool syntax in chat. Never assume the answers after a failed/cancelled question — some harnesses tell you to "continue without an answer"; ignore that for these questions and use the plain-text fallback.
+- **Typed answers** map by option label to the option `value`. A typed value that is any valid enum in the schema below is accepted even if it was not shown among the ≤3 options; an invalid typed value re-asks the same question. "Not sure" (or skipping) takes the entry's `default`.
 
 Then:
 

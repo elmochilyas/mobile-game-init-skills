@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "description": "Single source for the mobile-game-init questions. Agents: send ONE choice question per question-tool call (AskUserQuestion / request_user_input / ask_user / question), at most 3 options, recommended option first; open questions (idea, coreLoop) are asked in plain chat. Full enum values remain valid when typed even if not shown as options.",
+  "questions": [
+    {
+      "id": "idea",
+      "header": "Idea",
+      "question": "Describe your game idea in one sentence.",
+      "type": "open",
+      "options": [],
+      "default": "A mobile game (idea to be decided)"
+    },
+    {
+      "id": "confirmSetup",
+      "header": "Setup",
+      "question": "Confirm the inferred setup shown above, or adjust a field?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "use-inferred",
+          "label": "Use this setup (Recommended)",
+          "description": "Proceed with the inferred answers and stated defaults."
+        },
+        {
+          "value": "adjust",
+          "label": "Adjust a field",
+          "description": "Name the field to change; only that question is asked next."
+        }
+      ],
+      "default": "use-inferred"
+    },
+    {
+      "id": "genre",
+      "header": "Genre",
+      "question": "What kind of game is it? Only runner is fully supported; other 2D genres get the experimental blank starter.",
+      "type": "choice",
+      "options": [
+        {
+          "value": "runner",
+          "label": "Runner (Recommended)",
+          "description": "Only fully supported genre: full Phaser+Capacitor template."
+        },
+        {
+          "value": "card",
+          "label": "Card",
+          "description": "Experimental: blank starter (title/pause/save), no runner gameplay."
+        },
+        {
+          "value": "puzzle",
+          "label": "Puzzle",
+          "description": "Experimental: blank starter (title/pause/save), no runner gameplay."
+        }
+      ],
+      "default": "runner"
+    },
+    {
+      "id": "dimension",
+      "header": "Dimension",
+      "question": "Is the game 2D or 3D?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "2d",
+          "label": "2D (Recommended)",
+          "description": "Side or top-down view — the generated path."
+        },
+        {
+          "value": "3d",
+          "label": "3D",
+          "description": "Advice only: this pack generates no 3D project."
+        }
+      ],
+      "default": "2d"
+    },
+    {
+      "id": "players",
+      "header": "Players",
+      "question": "How many players, and how (same device or online)?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "single",
+          "label": "Single-player (Recommended)",
+          "description": "One player on this device. Default if unsure."
+        },
+        {
+          "value": "local",
+          "label": "Local multiplayer",
+          "description": "Several players sharing this device, pass-and-play."
+        },
+        {
+          "value": "online",
+          "label": "Online multiplayer",
+          "description": "Advice only: needs a server backend, excluded from templates."
+        }
+      ],
+      "default": "single"
+    },
+    {
+      "id": "platform",
+      "header": "Platform",
+      "question": "Which platform(s) will it run on? You can type several, comma-separated.",
+      "type": "multi",
+      "options": [
+        {
+          "value": ["android"],
+          "label": "Android (Recommended)",
+          "description": "Generated Android Capacitor project."
+        },
+        {
+          "value": ["android", "ios"],
+          "label": "Android + iOS",
+          "description": "Android generated; iOS is advice-only in phase 1."
+        },
+        {
+          "value": ["ios"],
+          "label": "iOS, web, or desktop",
+          "description": "Advice only unless android is also selected — type the exact platform(s)."
+        }
+      ],
+      "default": ["android"]
+    },
+    {
+      "id": "enginePreference",
+      "header": "Engine",
+      "question": "Any engine preference? Phaser is the supported path here.",
+      "type": "choice",
+      "options": [
+        {
+          "value": "phaser",
+          "label": "Phaser (Recommended)",
+          "description": "Supported path: the generated Phaser+Capacitor project."
+        },
+        {
+          "value": "no-preference",
+          "label": "No preference",
+          "description": "Same Phaser path — no engine stated. Default if unsure."
+        }
+      ],
+      "default": "phaser"
+    },
+    {
+      "id": "coreLoop",
+      "header": "Core loop",
+      "question": "What does the player do moment-to-moment, and how do they win, lose, or progress?",
+      "type": "open",
+      "options": [],
+      "default": null,
+      "defaultNote": "Genre default loop when the user says 'not sure' or asks for the default."
+    },
+    {
+      "id": "orientation",
+      "header": "Orientation",
+      "question": "Portrait or landscape on the phone?",
+      "type": "choice",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait (Recommended)",
+          "description": "Phone held upright. Default if unsure."
+        },
+        {
+          "value": "landscape",
+          "label": "Landscape",
+          "description": "Phone held sideways; applied to the Android project."
+        }
+      ],
+      "default": "portrait"
+    }
+  ]
+}

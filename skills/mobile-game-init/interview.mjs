@@ -11,14 +11,18 @@
  *   node interview.mjs [--out game.json]
  *   node interview.mjs --out game.json   # then: node init.mjs --config game.json
  *
- * Agent mode (see SKILL.md): the agent asks the same questions in chat,
- * writes game.json itself, and runs init.mjs --config. This file is the
- * manual equivalent and produces the identical game.json shape.
+ * Agent mode (see SKILL.md): the agent asks the same questions in chat
+ * (inferring most answers and confirming a summary), writes game.json
+ * itself, and runs init.mjs --config. This file is the manual equivalent
+ * and produces the identical game.json shape. Question wording, options
+ * (max 3 shown, recommended first), and defaults all come from the single
+ * source questions.json next to this file; typed answers may still use any
+ * valid enum value from rules.mjs even when not shown as an option.
  */
 
-import { resolve, dirname } from 'path'
+import { resolve, dirname, join } from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
-import { writeFileSync } from 'fs'
+import { readFileSync, writeFileSync } from 'fs'
 import { createInterface } from 'node:readline/promises'
 import { GENRES, DIMENSIONS, PLAYERS, PLATFORMS, ENGINES, ORIENTATIONS, normalizePlatform, decidePath } from './rules.mjs'
 import { validateGameConfig } from './validate-config.mjs'
@@ -28,14 +32,36 @@ export const MAX_QUESTIONS = 8
 const MAX_ATTEMPTS = 3
 const NOT_SURE = new Set(['not sure', 'unsure', 'idk', "i don't know", 'dont know', "don't know", 'dunno', '?'])
 
-export const DEFAULT_IDEA = 'A mobile game (idea to be decided)'
+// Single source of truth for question wording/options/defaults.
+export const QUESTION_DEFS = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'questions.json'), 'utf8'),
+).questions
+const DEF_BY_ID = Object.fromEntries(QUESTION_DEFS.map((q) => [q.id, q]))
+// Full valid enum values per field — answers typed beyond the <=3 displayed
+// options are still accepted (and validated against these lists).
+const FULL_CHOICES = {
+  genre: GENRES, dimension: DIMENSIONS, players: PLAYERS,
+  platform: PLATFORMS, enginePreference: ENGINES, orientation: ORIENTATIONS,
+}
+
+export const DEFAULT_IDEA = DEF_BY_ID.idea.default
 
 function isNotSure(raw) {
   return NOT_SURE.has(String(raw).trim().toLowerCase().replace(/\s+/g, ' '))
 }
 
-function choiceQuestion(id, prompt, choices, defaultValue) {
-  return { id, prompt, choices, defaultValue, kind: 'choice' }
+function defQuestion(id, overrides = {}) {
+  const def = DEF_BY_ID[id]
+  return {
+    id: def.id,
+    header: def.header,
+    prompt: def.question,
+    kind: def.type === 'open' ? 'free' : def.type,
+    options: def.options,
+    choices: FULL_CHOICES[id] ?? def.options.map((o) => o.value),
+    defaultValue: structuredClone(def.default),
+    ...overrides,
+  }
 }
 
 /**
@@ -43,24 +69,12 @@ function choiceQuestion(id, prompt, choices, defaultValue) {
  * the interview is complete. Distinct questions never exceed MAX_QUESTIONS.
  */
 export function nextQuestion(answers = {}) {
-  if (answers.idea === undefined) {
-    return { id: 'idea', prompt: 'Describe your game idea in one sentence (or "not sure" — default: a game idea to be decided later)', kind: 'free', defaultValue: DEFAULT_IDEA }
-  }
-  if (answers.genre === undefined) {
-    return choiceQuestion('genre', 'What kind of game? (only "runner" is fully supported; other 2D genres get an experimental blank starter)', GENRES, 'runner')
-  }
-  if (answers.dimension === undefined) {
-    return choiceQuestion('dimension', '2D or 3D?', DIMENSIONS, '2d')
-  }
-  if (answers.players === undefined) {
-    return choiceQuestion('players', 'Single-player, local same-device multiplayer, or online multiplayer?', PLAYERS, 'single')
-  }
-  if (answers.platform === undefined) {
-    return { id: 'platform', prompt: 'Which platform(s)? You can list several, comma-separated — android, ios, web, desktop, console (Android is generated; the rest are advice-only in phase 1)', choices: PLATFORMS, defaultValue: ['android'], kind: 'multi' }
-  }
-  if (answers.enginePreference === undefined) {
-    return choiceQuestion('enginePreference', 'Any engine preference? (Phaser is the supported path here)', ENGINES, 'no-preference')
-  }
+  if (answers.idea === undefined) return defQuestion('idea')
+  if (answers.genre === undefined) return defQuestion('genre')
+  if (answers.dimension === undefined) return defQuestion('dimension')
+  if (answers.players === undefined) return defQuestion('players')
+  if (answers.platform === undefined) return defQuestion('platform')
+  if (answers.enginePreference === undefined) return defQuestion('enginePreference')
 
   // Routing answers are complete: core loop + orientation only matter when a
   // project will actually be generated (supported or experimental).
@@ -69,13 +83,11 @@ export function nextQuestion(answers = {}) {
   if (answers.coreLoop === undefined) {
     const experimental = decidePath(answers).support === 'experimental'
     const prompt = experimental
-      ? `Your genre uses the experimental blank starter (no gameplay yet). What core loop do you intend to build — what does the player do moment-to-moment, and how do they win/lose? (or "not sure" for the ${answers.genre} default)`
-      : 'What does the player do moment-to-moment, and how do they win/lose or progress? (or "not sure" for the genre default)'
-    return { id: 'coreLoop', prompt, kind: 'free', defaultValue: getDefaultCoreLoop(answers.genre) }
+      ? `Your genre uses the experimental blank starter (no gameplay yet). ${DEF_BY_ID.coreLoop.question} (or "not sure" for the ${answers.genre} default)`
+      : `${DEF_BY_ID.coreLoop.question} (or "not sure" for the genre default)`
+    return defQuestion('coreLoop', { prompt, defaultValue: getDefaultCoreLoop(answers.genre) })
   }
-  if (answers.orientation === undefined) {
-    return choiceQuestion('orientation', 'Portrait or landscape on the phone?', ORIENTATIONS, 'portrait')
-  }
+  if (answers.orientation === undefined) return defQuestion('orientation')
   return null
 }
 
@@ -83,19 +95,33 @@ export function nextQuestion(answers = {}) {
  * Normalize one raw answer for a question. Throws Error on invalid input
  * (runInterview re-asks); "not sure" maps to the question's stated default.
  */
+function matchOptionLabel(question, text) {
+  if (!Array.isArray(question.options)) return null
+  const wanted = text.trim().toLowerCase().replace(/\s*\(recommended\)\s*$/, '')
+  return question.options.find(
+    (o) => String(o.label).trim().toLowerCase().replace(/\s*\(recommended\)\s*$/, '') === wanted,
+  ) ?? null
+}
+
 export function normalizeAnswer(question, raw, answersSoFar = {}) {
   const text = String(raw ?? '').trim()
   if (question.kind === 'multi') {
     if (isNotSure(text)) return [...question.defaultValue]
+    const byLabel = matchOptionLabel(question, text)
+    if (byLabel) return structuredClone(byLabel.value)
     const parsed = normalizePlatform(text)
     if (!parsed) throw new Error(`"${raw}" is not a valid platform selection`)
     return parsed
   }
   if (question.kind === 'choice') {
-    if (isNotSure(text)) return question.defaultValue
+    if (isNotSure(text)) return structuredClone(question.defaultValue)
+    const byLabel = matchOptionLabel(question, text)
+    if (byLabel) return structuredClone(byLabel.value)
     const value = text.toLowerCase()
-    if (!question.choices.includes(value)) {
-      throw new Error(`"${raw}" is not one of: ${question.choices.join(', ')}`)
+    // Accept every valid enum value, not only the <=3 displayed options.
+    const allowed = question.choices ?? FULL_CHOICES[question.id] ?? (question.options ?? []).map((o) => o.value)
+    if (!allowed.includes(value)) {
+      throw new Error(`"${raw}" is not one of: ${allowed.join(', ')}`)
     }
     return value
   }
@@ -174,8 +200,10 @@ async function main() {
     while (waiters.length > 0) waiters.shift()('')
   })
   const ask = async (question) => {
-    const choices = question.choices ? ` [${question.choices.join(' / ')}]${question.kind === 'multi' ? ' (comma-separated)' : ''}` : ''
-    process.stdout.write(`${question.prompt}${choices}\n> `)
+    const shown = question.options?.length
+      ? ` [${question.options.map((o) => o.label).join(' / ')}]${question.kind === 'multi' ? ' (comma-separated values)' : ''}`
+      : ''
+    process.stdout.write(`${question.prompt}${shown}\n> `)
     if (pendingLines.length > 0) return pendingLines.shift()
     if (closed) return ''
     return new Promise((res) => waiters.push(res))
