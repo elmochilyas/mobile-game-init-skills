@@ -26,10 +26,32 @@ iOS builds require a Mac with Xcode; this pack scaffolds Android. iOS/web/deskto
 npx skills add elmochilyas/mobile-game-init-skills -g -y
 ```
 
+Then install the explicit `/init-mobile-game` command for your agents. This is idempotent; preview it with `--dry-run`, pick agents with `--agents opencode,claude-code,...`, and add `--project .` to also write project-local copies:
+
+```sh
+node ~/.agents/skills/mobile-game-init/install-commands.mjs
+```
+
+Windows PowerShell:
+
+```powershell
+node $env:USERPROFILE\.agents\skills\mobile-game-init\install-commands.mjs
+```
+
+| Agent | Installed target | Invoke |
+|---|---|---|
+| OpenCode | `~/.config/opencode/commands/init-mobile-game.md` | `/init-mobile-game` |
+| Claude Code | `~/.claude/commands/init-mobile-game.md` | `/init-mobile-game` |
+| Gemini CLI | `~/.gemini/commands/init-mobile-game.toml` | `/init-mobile-game` |
+| Copilot CLI, Cursor | `~/.agents/skills/init-mobile-game/SKILL.md` (explicit-invocation skill wrapper) | `/init-mobile-game` |
+| Codex | `~/.agents/skills/init-mobile-game/SKILL.md` (same wrapper) | `$init-mobile-game` or `/skills` |
+
+Codex has no custom slash commands since 0.118.0, so its explicit trigger is the wrapper skill rather than a literal `/init-mobile-game` command. Project-local copies use `.opencode/commands/`, `.claude/commands/`, `.gemini/commands/`, and `.agents/skills/init-mobile-game/SKILL.md`.
+
 Then add this line to your new project's `AGENTS.md`:
 
 ```
-For any mobile game development task, load the `mobile-game-router` skill first.
+For any new game idea or game development task — including 3D, online multiplayer, browser/web, desktop, iOS, and console ideas — load the `mobile-game-router` skill first. Unsupported ideas still go through `mobile-game-init` and its advice-only exit, never a substitute web project.
 ```
 
 ## Quick start — talk to an agent (recommended)
@@ -38,7 +60,7 @@ In a fresh project folder, say:
 
 > "I want to make a card game"
 
-The agent loads `mobile-game-router`, then `mobile-game-init`, asks you up to 8 questions (usually fewer — ideas are inferred and summarized for confirmation), writes `game.json`, runs `init.mjs --config`, builds the APK, and installs it if a phone is connected.
+or type `/init-mobile-game` (after running the command installer). Any game idea works — including 3D, online multiplayer, browser/web, desktop, iOS, and console ideas. For a new idea, the agent loads `mobile-game-router`, then `mobile-game-init`, asks you up to 8 questions (usually fewer — ideas are inferred and summarized for confirmation), writes `game.json`, runs `init.mjs --config`, builds the APK, and installs it if a phone is connected. For an unsupported idea (for example 3D or online multiplayer), `init.mjs` exits 2 with advice and generates nothing — no substitute web project is built.
 
 If you prefer the manual terminal interview instead of chat:
 
@@ -95,6 +117,8 @@ Only pass `--templates` if you moved the scaffold skill; it points at the siblin
 | Cursor / Gemini CLI | — | — | UNTESTED — not installed here |
 | Manual `interview.mjs` | piped stdin | none (terminal) | Pass — writes a valid experimental `game.json` |
 
+`install-commands.mjs` writes the explicit command for all six agents above. Only the OpenCode path is executed on this machine; the other agents' files are covered by tests, not live agent runs. Copilot CLI and Cursor invoke the wrapper as `/init-mobile-game`; Codex uses `$init-mobile-game` or `/skills`.
+
 ## Known limits
 
 - **No cheap-phone test yet** — performance targets 60 fps on low-end Android devices, but the test environment has no low-end phone to verify against.
@@ -105,7 +129,8 @@ Only pass `--templates` if you moved the scaffold skill; it points at the siblin
 
 | Symptom | Cause / fix |
 |---|---|
-| `mobile-game-init` doesn't trigger; agent writes a web game itself | Another instruction (e.g. greenfield/autonomous mode) overrode asking. Re-state: "Load mobile-game-init, ask before coding." |
+| `mobile-game-init` doesn't trigger; agent writes a web game itself | Another instruction (e.g. greenfield/autonomous mode) overrode asking, or the installed pack is stale. Update/reinstall the pack, run `install-commands.mjs`, or re-state: "Load mobile-game-init, ask before coding." 3D, online, and browser-sounding ideas are in scope too, not a reason to skip the skill. |
+| `/init-mobile-game` is not recognized | Run `node ~/.agents/skills/mobile-game-init/install-commands.mjs`, then restart or reload the agent. On Codex use `$init-mobile-game` or `/skills` — Codex has no custom slash commands. |
 | Phone unauthorized / offline | Authorize the computer on the phone (USB debugging prompt), check `adb devices` shows `device`, re-run. |
 | `sdkmanager` XML warning | Harmless XML logging from the Android SDK tools; the init flow still works if packages are installed. |
 | app ID mismatch | `game.json` says one ID but `capacitor.config.json` has another — `init --config` exits 1 naming both. Fix one side to match (including native Android `applicationId` if `android/` exists), or use a new empty folder. |

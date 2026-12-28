@@ -1,17 +1,17 @@
 # mobile-game-init-skills — agent notes
 
-For any mobile game development task, load the `mobile-game-router` skill first and follow the skill it points to.
+For any new game idea or game development task — including 3D, online multiplayer, browser/web, desktop, iOS, and console ideas — load the `mobile-game-router` skill first and follow the skill it points to. Unsupported ideas are handled by `mobile-game-init` (question-driven flow, then `init.mjs --config` exits 2 with advice and generates nothing) — never skip the skill or build a substitute web project.
 
 ## One-command setup
 
-Say any of these:
+Type `/init-mobile-game` (after running `node ~/.agents/skills/mobile-game-init/install-commands.mjs`), or say any of these:
 
 - "init mobile game"
 - "set up my mobile game"
 - "create a mobile game"
 - "new mobile game"
 
-Load `mobile-game-router`, then run `mobile-game-init/init.mjs`:
+For a new game idea, load `mobile-game-init` and follow its question-driven flow (ask/confirm before writing code, write `game.json`, run `init.mjs --config game.json`). If you only want the classic direct setup with an app id/name, load `mobile-game-router`, then run `mobile-game-init/init.mjs`:
 
 **If installed locally** (skill pack in your project):
 ```sh
@@ -33,7 +33,10 @@ It checks tools, scaffolds templates, installs dependencies, adds Android, build
 
 ```sh
 npx skills add elmochilyas/mobile-game-init-skills -g -y
+node ~/.agents/skills/mobile-game-init/install-commands.mjs
 ```
+
+Windows: `node $env:USERPROFILE\.agents\skills\mobile-game-init\install-commands.mjs`. This installs `/init-mobile-game` for OpenCode, Claude Code, and Gemini CLI, and an explicit `init-mobile-game` skill wrapper for Copilot CLI, Cursor, and Codex (Codex invokes it as `$init-mobile-game` or `/skills` — it has no custom slash commands). Options: `--dry-run`, `--agents <list>`, `--home <dir>`, `--project <dir>`.
 
 Then add to your project's `AGENTS.md`:
 

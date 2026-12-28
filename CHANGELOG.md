@@ -8,6 +8,7 @@
 - Blank starter template set (`templates-blank/`): title scene, pause/save, back button, no runner gameplay.
 - CI: `config-init` job builds APKs via `--config` for runner + blank starter + placeholder identity; behavior tests include `test-questions.mjs`, `test-app-identity.mjs`, Playwright games in both orientations; `init-twice` installs the skill pack from `$GITHUB_WORKSPACE`.
 - Agent-facing docs: `mobile-game-init` description leads with trigger phrases and the ask-before-coding rule; router points new game ideas to `mobile-game-init`; `questions.json` is the single source for question wording/options/defaults.
+- Explicit trigger for any game idea (including 3D, online, browser/web, desktop, iOS, console): both skill descriptions now name those cases and handle unsupported ideas with exit-2 advice, never a substitute web project. New `install-commands.mjs` installs `/init-mobile-game` for OpenCode, Claude Code, and Gemini CLI, plus an explicit-invocation `init-mobile-game` skill wrapper for Copilot CLI, Cursor, and Codex; idempotent, backs up differing files, supports `--dry-run`, `--home`, `--agents`, `--project`. `tests/test-command-install.mjs` covers descriptions, renders, targets, idempotency, backups, CLI, and project-local drift; wired into CI.
 
 ## 1.0.0 (2026-12-28)
 

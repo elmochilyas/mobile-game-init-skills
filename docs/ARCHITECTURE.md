@@ -90,3 +90,14 @@ Pure deterministic routing (no I/O, no randomness, no dates). First match wins:
 ### Classic mode (no `--config`)
 
 `init.mjs --app-id … --app-name …` runs the same 7 steps without the question-driven gate. Template set is always `templates/`.
+
+### Explicit command (`/init-mobile-game`)
+
+`skills/mobile-game-init/install-commands.mjs` installs an explicit trigger that loads `mobile-game-init` and routes any game idea through the question-driven flow above (unsupported ideas still exit 2 with advice and generate nothing):
+
+- OpenCode: `~/.config/opencode/commands/init-mobile-game.md` (`$ARGUMENTS`)
+- Claude Code: `~/.claude/commands/init-mobile-game.md` (`$ARGUMENTS`)
+- Gemini CLI: `~/.gemini/commands/init-mobile-game.toml` (`{{args}}`)
+- Copilot CLI / Cursor / Codex: `~/.agents/skills/init-mobile-game/SKILL.md` explicit-invocation skill wrapper (Codex has no custom slash commands; invoke as `$init-mobile-game` or `/skills`)
+
+The installer is idempotent, backs up differing files (`.bak`, `.bak.1`, …), and accepts `--dry-run`, `--home <dir>`, `--agents <list|all>`, and `--project <dir>` for project-local copies (`.opencode/commands`, `.claude/commands`, `.gemini/commands`, `.agents/skills/init-mobile-game`). `.opencode/commands/init-mobile-game.md` in this repo is generated from the same template (tested for drift).
