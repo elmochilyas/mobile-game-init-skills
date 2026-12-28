@@ -402,6 +402,11 @@ async function main() {
   log(`Project root: ${PROJECT_ROOT}`)
 
   loadConfig()
+  // Ensure the project root exists before tool checks run commands inside it
+  // (execSync with a nonexistent cwd fails every probe as "not found").
+  // Unsupported/invalid --config already exited above, so nothing is created
+  // for those paths.
+  if (!existsSync(PROJECT_ROOT)) mkdirSync(PROJECT_ROOT, { recursive: true })
   // App id/name after --config resolution (CLI flags > game.json > defaults)
   log(`App ID: ${APP_ID}`)
   log(`App name: ${APP_NAME}`)
