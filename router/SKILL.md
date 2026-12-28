@@ -1,6 +1,6 @@
 ---
 name: mobile-game-router
-description: "Entry point for mobile game development tasks. Runs `mobile-game-init/init.mjs` for one-command setup, or routes to individual skills (env-setup, build, device-test, asset-pipeline, performance, frame-timing, publish-prep) based on the user's request. Always run first in a new project."
+description: "Use when the user wants to make, start or build a game or has any new game idea (e.g. 'I want to make a card game'), even if they don't say mobile: route to mobile-game-init first — it asks questions before any code is written, then runs init. Entry point for mobile game development tasks; for established projects it routes to individual skills (env-setup, build, device-test, asset-pipeline, performance, frame-timing, publish-prep). Always run first in a new project."
 ---
 
 # mobile-game-router
@@ -18,7 +18,7 @@ Say any of these:
 
 Or type `/init-mobile-game` (OpenCode slash command).
 
-This runs `skills/mobile-game-init/init.mjs`, which handles everything:
+This runs the installed `mobile-game-init/init.mjs` (global install: `~/.agents/skills/mobile-game-init/init.mjs` on Linux/macOS, `$env:USERPROFILE\.agents\skills\mobile-game-init\init.mjs` on Windows — see that skill for exact commands), which handles everything:
 
 1. Check tools (Node 24+, JDK 21, Android SDK 37)
 2. Scaffold templates (never overwrites user files)

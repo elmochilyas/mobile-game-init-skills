@@ -1,11 +1,13 @@
 ---
 name: mobile-game-init
-description: "One-command mobile game setup: check tools, copy templates, npm install, cap add android, build debug APK, install on device. Idempotent — safe to re-run. Works from any install path. Also question-driven: ask up to 8 questions in chat, write game.json, run init.mjs --config (runner = supported, other 2D genres = experimental blank starter, unsupported = advice only with exit code 2)."
+description: "Trigger phrases: 'I want to make a card game', 'new mobile game', 'turn my game idea into a project', 'build a runner game'. Use when the user wants to make, start, or build any game — card, puzzle, runner... — even if they don't say mobile. Ask questions before writing any code. Runs the one-command mobile game setup (check tools, copy templates, npm install, cap add android, build debug APK, install on device) in classic mode, or question-driven mode: ask up to 8 questions in chat, write game.json, run init.mjs --config (runner = supported, other 2D genres = experimental blank starter, unsupported = advice only with exit code 2). Idempotent — safe to re-run."
 ---
 
 # mobile-game-init
 
 One-command mobile game setup. This is the **single entry point** that takes you from an empty folder to a debug APK on a real phone.
+
+> **Ask before coding — and finish only after `init.mjs` has run and the phone result has been reported.** For a new game idea, do **not** write game code, scaffold a web prototype, or install anything first: load this skill, ask the questions below in chat, and wait for the answers. Only then write `game.json` and run `init.mjs` (question-driven `--config` mode below; classic mode if the user only asked to set up a project / gave app id+name). Do not stop after scaffolding or after the APK build: you are finished only when `init.mjs` has run to completion **and** you have reported the phone result exactly as it reported it — installed on the authorized device (serial), or APK built at `android/app/build/outputs/apk/debug/app-debug.apk` with no authorized device connected. If `init.mjs` exits 2 (unsupported), reporting its advice and asking about a supported reframing is the finished outcome — no project was generated.
 
 ## Question-driven start (agent mode — preferred for a new idea)
 
@@ -24,38 +26,44 @@ When the user describes a game idea (or asks you to turn an idea into a project)
 
 Then:
 
-1. Write `game.json` (schema below — enums canonical lowercase, `platform` a list).
-2. Run: `node skills/mobile-game-init/init.mjs --config game.json`
+1. Write `game.json` in the project folder (schema below — enums canonical lowercase, `platform` a list).
+2. Run the **globally installed** `init.mjs` (install once with `npx skills add <this repo or elmochilyas/mobile-game-init-skills> -g`; from a pack checkout, substitute `<checkout>/skills` for `~/.agents/skills`):
+
+   ```sh
+   # Linux/macOS:
+   node ~/.agents/skills/mobile-game-init/init.mjs --config game.json
+   # Windows (PowerShell):
+   node $env:USERPROFILE\.agents\skills\mobile-game-init\init.mjs --config game.json
+   ```
 3. Relay the outcome honestly:
    - **supported** (`genre: runner`): the full Phaser+Capacitor runner template was generated, plus `GAME.md` with the core loop.
    - **experimental** (any other 2D genre that fits): the **blank starter** was generated (title, pause, save, back button — **no runner gameplay**) plus `GAME.md`. Say so clearly.
    - **unsupported**: exit code **2**, nothing was generated — present the printed reason/advice and ask whether to reframe (e.g. 2D, single-device, Android) rather than claiming a project exists.
    - Platform note: if `android` is selected the Android project is generated; every other selected platform (iOS/web/desktop/console) is advice-only in phase 1 and appears in the printed advice / `GAME.md`.
 
-Manual equivalent (same questions, same `game.json`): `node skills/mobile-game-init/interview.mjs --out game.json`, then `node skills/mobile-game-init/init.mjs --config game.json`.
+Manual equivalent (same questions, same `game.json`; Linux/macOS paths shown — on Windows replace `~/.agents/skills` with `$env:USERPROFILE\.agents\skills`): `node ~/.agents/skills/mobile-game-init/interview.mjs --out game.json`, then `node ~/.agents/skills/mobile-game-init/init.mjs --config game.json`.
 
 ## Usage (classic command — unchanged)
 
-Run inside your project folder:
+Run inside your project folder, using the **globally installed** skill (`npx skills add <this repo or elmochilyas/mobile-game-init-skills> -g` once). No `--templates` is needed: `init.mjs` resolves the sibling `mobile-capacitor-scaffold/templates` (or `templates-blank/`) next to itself. From a pack checkout, substitute `<checkout>/skills` for `~/.agents/skills`.
 
 ```sh
-node skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+# Linux/macOS:
+node ~/.agents/skills/mobile-game-init/init.mjs --app-id com.yourname.mygame --app-name "My Game"
+# Windows (PowerShell):
+node $env:USERPROFILE\.agents\skills\mobile-game-init\init.mjs --app-id com.yourname.mygame --app-name "My Game"
 ```
 
-Or from any install path by passing `--templates`:
+Only pass `--templates` if you moved the scaffold skill; it points at the **scaffold** templates, never at a `templates` folder inside `mobile-game-init` (there is none):
 
 ```sh
-node /path/to/skills/mobile-game-init/init.mjs \
-  --templates /path/to/skills/mobile-game-init/templates \
+node ~/.agents/skills/mobile-game-init/init.mjs \
+  --templates ~/.agents/skills/mobile-capacitor-scaffold/templates \
   --app-id com.yourname.mygame \
   --app-name "My Game"
 ```
 
-Question-driven:
-
-```sh
-node skills/mobile-game-init/init.mjs --config game.json
-```
+Question-driven: `node ~/.agents/skills/mobile-game-init/init.mjs --config game.json` (Windows: `$env:USERPROFILE\.agents\skills\mobile-game-init\init.mjs`).
 
 ## game.json schema
 
@@ -139,7 +147,7 @@ Template set: default/no-config and supported use `mobile-capacitor-scaffold/tem
 | `--app-id` | `com.example.mygame` (or `game.json`) | Reverse-domain bundle ID |
 | `--app-name` | `My Mobile Game` (or `game.json`) | Display name |
 | `--project` | current directory | Project root to scaffold into |
-| `--templates` | `skills/mobile-capacitor-scaffold/templates` (relative to script) | Path to template directory |
+| `--templates` | Sibling `mobile-capacitor-scaffold/templates` next to the installed `init.mjs` (e.g. `~/.agents/skills/mobile-capacitor-scaffold/templates`) | Path to template directory; normally unnecessary |
 
 ## Requirements
 
