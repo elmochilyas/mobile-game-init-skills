@@ -31,7 +31,7 @@ All question wording, options, and defaults live in **one file: `questions.json`
 
 Then:
 
-1. Write a **fresh** `game.json` in the project folder from this conversation's confirmed answers (schema below — enums canonical lowercase, `platform` a list), **always including the confirmed/derived `appName` and `appId`** — never copied from another folder's `game.json`/`GAME.md`/answers, and never the placeholders `My Mobile Game` / `com.example.mygame` (init treats those as absent and derives from the idea, logging it).
+1. Write a **fresh** `game.json` in the project folder from this conversation's confirmed answers (schema below — enums canonical lowercase, `platform` a list), **always including the confirmed/derived `appName` and `appId`** — never copied from another folder's `game.json`/`GAME.md`/answers, and never the placeholders `My Mobile Game` / `com.example.mygame` (init treats those as absent and derives from the idea, logging it). If the project folder already has a `capacitor.config.json` whose `appId`/`appName` differ from the effective identity, `init --config` stops (exit 1) with both values named — fix one side to match the other (including the native Android applicationId) or use a new empty folder; it never builds one identity while printing another.
 2. Run the **globally installed** `init.mjs` (install once with `npx skills add <this repo or elmochilyas/mobile-game-init-skills> -g`; from a pack checkout, substitute `<checkout>/skills` for `~/.agents/skills`):
 
    ```sh
@@ -166,7 +166,7 @@ Template set: default/no-config and supported use `mobile-capacitor-scaffold/tem
 | Code | Meaning |
 |---|---|
 | 0 | Project generated/built (supported or experimental) |
-| 1 | Invalid `game.json`, missing tools, or a build step failed — nothing/incomplete per step logs |
+| 1 | Invalid `game.json`, identity mismatch with existing `capacitor.config.json`, missing tools, or a build step failed — nothing/incomplete per step logs |
 | 2 | Valid config but unsupported idea — advice printed, nothing generated |
 
 ## Idempotent

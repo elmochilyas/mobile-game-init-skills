@@ -75,6 +75,41 @@ function ok(msg)   { console.log('[OK]  ' + msg) }
 function warn(msg) { console.log('[WARN] ' + msg); warnings++ }
 function err(msg)  { console.error('[ERR] ' + msg); failures++ }
 
+// If an existing capacitor.config.json disagrees with the effective identity
+// (game.json/derived/CLI), stop before printing/building anything: template
+// copy never overwrites it and placeholder replacement only fills {{...}}
+// tokens, so continuing would print one ID while building another — and
+// rewriting the config alone would not change the native Android appId.
+// Untouched template placeholders ({{APP_ID}}/{{APP_NAME}}) are not a conflict.
+function assertIdentityMatchesCapacitorConfig() {
+  const capPath = join(PROJECT_ROOT, 'capacitor.config.json')
+  if (!existsSync(capPath)) return
+  let cap
+  try {
+    cap = JSON.parse(readFileSync(capPath, 'utf8'))
+  } catch (e) {
+    console.error(`[ERR] capacitor.config.json is not valid JSON (${e.message}) — stopping before any build. Fix it or remove it, then re-run. Nothing was generated or changed.`)
+    process.exit(1)
+  }
+  const mismatches = []
+  if (cap.appId !== undefined && cap.appId !== '{{APP_ID}}' && String(cap.appId) !== APP_ID) {
+    mismatches.push(`appId mismatch: effective "${APP_ID}" (game.json/CLI) != capacitor.config.json "${cap.appId}"`)
+  }
+  if (cap.appName !== undefined && cap.appName !== '{{APP_NAME}}' && String(cap.appName) !== APP_NAME) {
+    mismatches.push(`appName mismatch: effective "${APP_NAME}" (game.json/CLI) != capacitor.config.json "${cap.appName}"`)
+  }
+  if (mismatches.length === 0) return
+  console.error('[ERR] Identity mismatch between game.json and capacitor.config.json — stopping before any build:')
+  for (const mismatch of mismatches) console.error(`  - ${mismatch}`)
+  console.error('Refusing to build one identity while printing another. To proceed, either:')
+  console.error('  1. update capacitor.config.json appId/appName to the effective values above')
+  console.error('     (and the native Android applicationId too, if android/ already exists), or')
+  console.error('  2. fix game.json — or pass --app-id/--app-name — to match capacitor.config.json, or')
+  console.error('  3. run in a new empty project folder.')
+  console.error('Nothing was generated or changed.')
+  process.exit(1)
+}
+
 // ============================================================
 // --config game.json: load, validate, decide — BEFORE anything is generated.
 // Invalid config -> exit 1, nothing created. Unsupported -> advice, exit 2,
@@ -141,6 +176,8 @@ function loadConfig() {
     console.error('[ERR] Unsupported idea — advice only, nothing generated. Exit code 2.')
     process.exit(2)
   }
+
+  assertIdentityMatchesCapacitorConfig()
 
   if (!values.templates && gameDecision.support === 'experimental') {
     TEMPLATES_DIR = resolve(join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates-blank'))

@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -129,6 +129,71 @@ const ANSWERS = { genre: 'card', dimension: '2d', players: 'single', platform: [
   assert.ok(!output.includes('App ID: com.example.mygame'), 'placeholder appId never reaches the project')
   assert.ok(!existsSync(project), 'nothing generated')
   console.log('[PASS] init --config treats My Mobile Game/com.example.mygame as placeholders and derives Memory Matching/com.example.memorymatching')
+}
+
+// --- init.mjs --config: game.json vs existing capacitor.config.json mismatch ---
+{
+  const runMismatch = (label, configObj, capConfigText) => {
+    const dir = mkdtempSync(join(tmpdir(), 'app-identity-mismatch-'))
+    const project = join(dir, 'project')
+    mkdirSync(project, { recursive: true })
+    writeFileSync(join(project, 'capacitor.config.json'), capConfigText, 'utf8')
+    const configPath = join(dir, 'game.json')
+    writeFileSync(configPath, JSON.stringify(configObj, null, 2), 'utf8')
+    const result = spawnSync(process.execPath, [INIT, '--config', configPath, '--project', project], { encoding: 'utf8' })
+    const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
+    assert.equal(result.status, 1, `${label}: must stop with exit 1:\n${output}`)
+    assert.ok(!output.includes('Step 1: Environment check'), `${label}: stops before tool checks/build`)
+    assert.deepEqual(readdirSync(project), ['capacitor.config.json'], `${label}: nothing generated`)
+    assert.equal(readFileSync(join(project, 'capacitor.config.json'), 'utf8'), capConfigText, `${label}: existing config unchanged`)
+    return output
+  }
+
+  const supportedConfig = {
+    version: 1,
+    idea: 'Memory matching card game where you flip pairs',
+    appName: 'Memory Matching',
+    appId: 'com.example.memorymatching',
+    answers: { ...ANSWERS, genre: 'runner' },
+  }
+
+  // Both fields disagree.
+  {
+    const capText = JSON.stringify({ appId: 'com.example.othergame', appName: 'Other Game', webDir: 'dist' }, null, 2)
+    const output = runMismatch('both-fields mismatch', supportedConfig, capText)
+    assert.ok(output.includes('Identity mismatch between game.json and capacitor.config.json'), output)
+    assert.ok(output.includes('appId mismatch: effective "com.example.memorymatching" (game.json/CLI) != capacitor.config.json "com.example.othergame"'), output)
+    assert.ok(output.includes('appName mismatch: effective "Memory Matching" (game.json/CLI) != capacitor.config.json "Other Game"'), output)
+    assert.ok(output.includes('Refusing to build one identity while printing another'), output)
+    console.log('[PASS] identity mismatch (appId+appName): stops with both values named, nothing generated or changed')
+  }
+
+  // Only appName disagrees (appId matches): only that field is reported.
+  {
+    const capText = JSON.stringify({ appId: 'com.example.memorymatching', appName: 'Other Game', webDir: 'dist' }, null, 2)
+    const output = runMismatch('appName-only mismatch', supportedConfig, capText)
+    assert.ok(output.includes('appName mismatch: effective "Memory Matching"'), output)
+    assert.ok(!output.includes('appId mismatch'), output)
+    console.log('[PASS] identity mismatch (appName only): stops, matching appId not reported')
+  }
+
+  // Placeholder identity in game.json derives first, then still conflicts
+  // with a different existing capacitor.config.json.
+  {
+    const fixture = JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/placeholder-game.json'), 'utf8'))
+    const capText = JSON.stringify({ appId: 'com.example.othergame', appName: 'Other Game', webDir: 'dist' }, null, 2)
+    const output = runMismatch('placeholder vs existing config', fixture, capText)
+    assert.ok(output.includes('deriving com.example.memorymatching'), output)
+    assert.ok(output.includes('appId mismatch: effective "com.example.memorymatching"'), output)
+    console.log('[PASS] identity mismatch after placeholder derivation: derived identity is what gets compared')
+  }
+
+  // Invalid existing capacitor JSON also stops clearly.
+  {
+    const output = runMismatch('invalid capacitor JSON', supportedConfig, '{oops')
+    assert.ok(output.includes('capacitor.config.json is not valid JSON'), output)
+    console.log('[PASS] invalid capacitor.config.json: stops with a clear message, nothing generated')
+  }
 }
 
 console.log('\nALL TESTS PASSED')
