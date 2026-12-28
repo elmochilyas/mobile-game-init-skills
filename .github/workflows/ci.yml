@@ -130,10 +130,12 @@ jobs:
         run: node tests/test-playwright-games.mjs
 
   # 4. Build APKs through --config from the checked-out code: the supported
-  #    runner (portrait) and the experimental blank starter (landscape,
-  #    android+ios multi-select — iOS advice-only, Android generated).
+  #    runner (portrait), the experimental blank starter (landscape,
+  #    android+ios multi-select — iOS advice-only, Android generated), and a
+  #    config carrying placeholder identity (My Mobile Game/com.example.mygame)
+  #    which init must replace with the idea-derived identity.
   config-init:
-    name: Build APKs via --config (runner + blank starter)
+    name: Build APKs via --config (runner + blank starter + placeholder)
     runs-on: ubuntu-latest
     steps:
       - name: Set up JDK ${{ env.JAVA_VERSION }}
@@ -181,3 +183,20 @@ jobs:
           grep -q 'android:screenOrientation="landscape"' /tmp/init-config-blank/android/app/src/main/AndroidManifest.xml && echo "blank orientation landscape OK"
           test ! -f /tmp/init-config-blank/www/spawn-logic.mjs && echo "no runner spawn logic OK"
           grep -q "TitleScene" /tmp/init-config-blank/www/main.js && ! grep -q "spawnObstacleImpl" /tmp/init-config-blank/www/main.js && echo "blank starter main.js OK"
+      - name: Run init.mjs --config (placeholder identity in game.json is replaced)
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: |
+          set -o pipefail
+          node "$GITHUB_WORKSPACE/skills/mobile-game-init/init.mjs" \
+            --config "$GITHUB_WORKSPACE/tests/fixtures/placeholder-game.json" \
+            --project /tmp/init-config-placeholder 2>&1 | tee /tmp/init-config-placeholder.log
+      - name: Verify placeholder was replaced with the derived identity
+        run: |
+          test -f /tmp/init-config-placeholder/android/app/build/outputs/apk/debug/app-debug.apk && echo "placeholder app-debug.apk OK"
+          grep -q 'deriving "Memory Matching"' /tmp/init-config-placeholder.log && echo "appName placeholder derivation logged OK"
+          grep -q 'deriving com.example.memorymatching' /tmp/init-config-placeholder.log && echo "appId placeholder derivation logged OK"
+          grep -q '"appId": "com.example.memorymatching"' /tmp/init-config-placeholder/capacitor.config.json && echo "generated appId is derived, not com.example.mygame OK"
+          grep -q '"appName": "Memory Matching"' /tmp/init-config-placeholder/capacitor.config.json && echo "generated appName is derived OK"
+          grep -q "Memory Matching" /tmp/init-config-placeholder/GAME.md && echo "GAME.md uses derived name OK"

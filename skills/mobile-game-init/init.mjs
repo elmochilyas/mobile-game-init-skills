@@ -30,7 +30,7 @@ import { execSync } from 'child_process'
 import { existsSync, mkdirSync, copyFileSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs'
 import { join, resolve, dirname } from 'path'
 import { decidePath } from './rules.mjs'
-import { validateGameConfig } from './validate-config.mjs'
+import { validateGameConfig, deriveAppName, appIdFromAppName } from './validate-config.mjs'
 import { renderGameDoc, writeGameDoc } from './game-doc.mjs'
 
 const SCRIPT_DIR = dirname(resolve(process.argv[1] || '.'))
@@ -104,8 +104,21 @@ function loadConfig() {
     for (const error of errors) console.error(`  - ${error}`)
     process.exit(1)
   }
-  gameConfig = config
   gameDecision = decidePath(config.answers)
+  // Placeholders copied from a previous/default config are NOT real values:
+  // appName "My Mobile Game" / appId "com.example.mygame" in game.json are
+  // treated as absent — derive a per-game identity from the idea and say so.
+  let effectiveAppName = config.appName
+  let effectiveAppId = config.appId
+  if (raw.appName === 'My Mobile Game') {
+    effectiveAppName = values['app-name'] ?? deriveAppName(config.idea)
+    log(`appName "My Mobile Game" in game.json is a placeholder — deriving "${effectiveAppName}" from the idea. Set a real appName in game.json or pass --app-name to change it.`)
+  }
+  if (raw.appId === 'com.example.mygame') {
+    effectiveAppId = values['app-id'] ?? appIdFromAppName(effectiveAppName)
+    log(`appId "com.example.mygame" in game.json is a placeholder — deriving ${effectiveAppId} from "${effectiveAppName}" (not the shared default). Set a real appId in game.json or pass --app-id to change it.`)
+  }
+  gameConfig = { ...config, appName: effectiveAppName, appId: effectiveAppId }
   // --config never falls back silently to the shared com.example.mygame
   // default: the validator has already derived a per-game identity from
   // the idea/appName when game.json omits them — say so out loud.
@@ -115,8 +128,8 @@ function loadConfig() {
   if (raw.appName === undefined && !values['app-name']) {
     log(`No appName in game.json — derived "${config.appName}" from the idea. Set appName in game.json or pass --app-name to change it.`)
   }
-  APP_ID = values['app-id'] ?? config.appId ?? APP_ID
-  APP_NAME = values['app-name'] ?? config.appName ?? APP_NAME
+  APP_ID = values['app-id'] ?? effectiveAppId ?? APP_ID
+  APP_NAME = values['app-name'] ?? effectiveAppName ?? APP_NAME
   log(`Path: ${gameDecision.path}  Support: ${gameDecision.support}`)
   log(`Reason: ${gameDecision.reason}`)
   if (gameDecision.support === 'experimental') {

@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -97,6 +97,38 @@ const ANSWERS = { genre: 'card', dimension: '2d', players: 'single', platform: [
   assert.ok(!output.includes('App ID: com.example.mygame'), 'never silently uses com.example.mygame')
   assert.ok(!existsSync(project), 'nothing generated')
   console.log(`[PASS] init --config without appId logs derived ${expected.appId} (exit 2, nothing created)`)
+}
+
+// --- init.mjs --config: placeholder identity in game.json is replaced ---
+{
+  const fixture = JSON.parse(readFileSync(join(REPO_ROOT, 'tests/fixtures/placeholder-game.json'), 'utf8'))
+  assert.equal(fixture.appName, 'My Mobile Game', 'fixture carries the placeholder appName')
+  assert.equal(fixture.appId, 'com.example.mygame', 'fixture carries the placeholder appId')
+  // The validator alone trusts explicit values — init must special-case them.
+  assert.equal(validateGameConfig(fixture).config.appId, 'com.example.mygame')
+
+  const dir = mkdtempSync(join(tmpdir(), 'app-identity-placeholder-'))
+  const project = join(dir, 'project')
+  const configPath = join(dir, 'game.json')
+  // Unsupported (3d) variant so the CLI exits 2 right after loadConfig logs,
+  // before any tool check or generation — safe in any environment. The
+  // supported placeholder path is covered end-to-end by the CI config-init
+  // job using this same fixture.
+  writeFileSync(configPath, JSON.stringify({
+    ...fixture,
+    answers: { ...fixture.answers, dimension: '3d' },
+  }, null, 2), 'utf8')
+
+  const result = spawnSync(process.execPath, [INIT, '--config', configPath, '--project', project], { encoding: 'utf8' })
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`
+  assert.equal(result.status, 2, `unsupported placeholder --config exits 2:\n${output}`)
+  assert.ok(output.includes('appName "My Mobile Game" in game.json is a placeholder'), `init calls out the appName placeholder:\n${output}`)
+  assert.ok(output.includes('appId "com.example.mygame" in game.json is a placeholder'), 'init calls out the appId placeholder')
+  assert.ok(output.includes('deriving "Memory Matching"'), 'init derives appName from the idea')
+  assert.ok(output.includes('deriving com.example.memorymatching'), 'init derives appId from the idea, not the shared default')
+  assert.ok(!output.includes('App ID: com.example.mygame'), 'placeholder appId never reaches the project')
+  assert.ok(!existsSync(project), 'nothing generated')
+  console.log('[PASS] init --config treats My Mobile Game/com.example.mygame as placeholders and derives Memory Matching/com.example.memorymatching')
 }
 
 console.log('\nALL TESTS PASSED')

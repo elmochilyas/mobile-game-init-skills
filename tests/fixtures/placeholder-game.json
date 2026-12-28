@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "idea": "Memory matching card game where you flip pairs to clear the board",
+  "appName": "My Mobile Game",
+  "appId": "com.example.mygame",
+  "answers": {
+    "genre": "card",
+    "dimension": "2d",
+    "players": "single",
+    "platform": ["android"],
+    "enginePreference": "phaser",
+    "coreLoop": "Flip two cards at a time and match pairs to clear the board; fewer moves scores higher.",
+    "orientation": "portrait"
+  }
+}
