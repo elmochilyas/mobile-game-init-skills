@@ -2,6 +2,9 @@
   "name": "{{APP_NAME}}",
   "version": "1.0.0",
   "description": "A Capacitor mobile game",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

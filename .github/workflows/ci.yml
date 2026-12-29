@@ -47,18 +47,22 @@ jobs:
 
   # 2. Run init.mjs from an installed copy of the skills, in an empty folder, twice (idempotency)
   init-twice:
-    name: Run init.mjs twice (idempotency)
+    name: Run init.mjs twice (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24', '26']
     steps:
       - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-      - name: Set up Node ${{ env.NODE_VERSION }}
+      - name: Set up Node ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ matrix.node-version }}
       - name: Set up Android SDK ${{ env.ANDROID_API }}
         uses: android-actions/setup-android@v4
         with:
@@ -68,6 +72,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Install skill pack globally (from the checked-out repo, not GitHub)
         run: npx skills add "$GITHUB_WORKSPACE" -g -y
+      - name: Run env-setup shell checker (check-mobile-tools.sh)
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: bash "$GITHUB_WORKSPACE/skills/mobile-env-setup/check-mobile-tools.sh"
       - name: Create empty test folder
         run: rm -rf /tmp/init-test && mkdir -p /tmp/init-test
       - name: Run init.mjs (first time)
@@ -80,6 +89,11 @@ jobs:
             --project /tmp/init-test \
             --app-id com.ci.mygame \
             --app-name "CI Test Game"
+      - name: Run template toolchain checker (npm run check:tools)
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME }}
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: npm --prefix /tmp/init-test run check:tools
       - name: Verify debug APK exists after first run
         run: |
           test -f /tmp/init-test/android/app/build/outputs/apk/debug/app-debug.apk && echo "app-debug.apk OK"
@@ -130,6 +144,8 @@ jobs:
         run: node tests/test-app-identity.mjs
       - name: Run explicit command installer test (/init-mobile-game)
         run: node tests/test-command-install.mjs
+      - name: Run Node/JDK version check tests (22 fail, 24/26 pass, JDK 21/21.0.x)
+        run: node tests/test-version-checks.mjs
       - name: Run Playwright game tests (built runner + blank starter, both orientations)
         run: node tests/test-playwright-games.mjs
 
@@ -139,18 +155,22 @@ jobs:
   #    config carrying placeholder identity (My Mobile Game/com.example.mygame)
   #    which init must replace with the idea-derived identity.
   config-init:
-    name: Build APKs via --config (runner + blank starter + placeholder)
+    name: Build APKs via --config (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ['24', '26']
     steps:
       - name: Set up JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-      - name: Set up Node ${{ env.NODE_VERSION }}
+      - name: Set up Node ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ matrix.node-version }}
       - name: Set up Android SDK ${{ env.ANDROID_API }}
         uses: android-actions/setup-android@v4
         with:

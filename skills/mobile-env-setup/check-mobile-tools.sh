@@ -33,6 +33,59 @@ check_ver() {
     fi
 }
 
+check_node_ver() {
+    local hint="$1"
+    if ! command -v node >/dev/null 2>&1; then
+        echo "[MISSING] Node.js - install: $hint"
+        exit_code=1
+        return
+    fi
+    local out first_line ver major
+    out=$(node --version 2>&1) || true
+    out="${out//$'\r'/}"
+    first_line=$(printf '%s\n' "$out" | sed -n '/[^[:space:]]/{p;q;}')
+    if [[ "$first_line" =~ v?([0-9]+)\.[0-9]+\.[0-9]+ ]]; then
+        ver="${BASH_REMATCH[0]}"
+        major=$((10#${BASH_REMATCH[1]}))
+        if (( major >= 24 )); then
+            echo "[OK]      Node.js : $first_line"
+        else
+            echo "[WARN]    Node.js : found $ver, but Node.js 24 or higher is required - install: $hint"
+            exit_code=1
+        fi
+    else
+        echo "[WARN]    Node.js : could not parse version from '$first_line' — Node.js 24 or higher is required - install: $hint"
+        exit_code=1
+    fi
+}
+
+check_jdk_ver() {
+    local hint="$1"
+    if ! command -v java >/dev/null 2>&1; then
+        echo "[MISSING] JDK - install: $hint"
+        exit_code=1
+        return
+    fi
+    local out first_line ver=""
+    out=$(java -version 2>&1) || true
+    out="${out//$'\r'/}"
+    first_line=$(printf '%s\n' "$out" | sed -n '/[^[:space:]]/{p;q;}')
+    if [[ "$out" =~ [Vv][Ee][Rr][Ss][Ii][Oo][Nn][[:space:]]+\"([^\"]+)\" ]]; then
+        ver="${BASH_REMATCH[1]}"
+    elif [[ "$first_line" =~ ^(([Oo][Pp][Ee][Nn][Jj][Dd][Kk]|[Jj][Aa][Vv][Aa])[[:space:]]+)?([0-9]+(\.[0-9]+)*([-+][^[:space:]]*)?)([[:space:]]|$) ]]; then
+        ver="${BASH_REMATCH[3]}"
+    fi
+    if [ -z "$ver" ]; then
+        echo "[WARN]    JDK : could not parse JDK version from '$first_line' — JDK 21 is required - install: $hint"
+        exit_code=1
+    elif [[ "$ver" =~ ^21(\.[0-9]+)*([-+].*)?$ ]]; then
+        echo "[OK]      JDK : $first_line"
+    else
+        echo "[WARN]    JDK : found JDK $ver, but JDK 21 is required - install: $hint"
+        exit_code=1
+    fi
+}
+
 echo "== Mobile game dev toolchain =="
 
 check_cmd "Node.js 24+"     node   "https://nodejs.org (LTS v24+)"
@@ -44,9 +97,9 @@ check_cmd "sdkmanager"      sdkmanager "Install Android SDK command-line tools, 
 
 echo ""
 echo "-- Version checks --"
-check_ver "Node.js" node "--version" "v?24\.\d+\.\d+" "https://nodejs.org (LTS v24+)"
-check_ver "JDK" java "-version" "21\.\d+\.\d+" "Install Temurin JDK 21"
-check_ver "adb" adb "version" "Android Debug Bridge version 1\.\d+\.\d+" "Install Android SDK platform-tools"
+check_node_ver "https://nodejs.org (LTS v24+)"
+check_jdk_ver "Install Temurin JDK 21"
+check_ver "adb" adb "version" "Android Debug Bridge version 1\.[0-9]+\.[0-9]+" "Install Android SDK platform-tools"
 
 echo ""
 echo "-- SDK packages --"

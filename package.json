@@ -20,6 +20,9 @@
     "url": "https://github.com/elmochilyas/mobile-game-init-skills/issues"
   },
   "homepage": "https://github.com/elmochilyas/mobile-game-init-skills#readme",
+  "engines": {
+    "node": ">=24"
+  },
   "devDependencies": {
     "@capacitor/app": "^9.0.3",
     "jsdom": "^31.3.0",

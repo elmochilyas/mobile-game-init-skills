@@ -27,8 +27,9 @@
  */
 
 import { execSync } from 'child_process'
-import { existsSync, mkdirSync, copyFileSync, readdirSync, statSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, copyFileSync, readdirSync, statSync, readFileSync, writeFileSync, realpathSync } from 'fs'
 import { join, resolve, dirname } from 'path'
+import { fileURLToPath } from 'url'
 import { decidePath } from './rules.mjs'
 import { validateGameConfig, deriveAppName, appIdFromAppName } from './validate-config.mjs'
 import { renderGameDoc, writeGameDoc } from './game-doc.mjs'
@@ -214,6 +215,62 @@ function checkCmd(cmd, arg, pattern, name, hint) {
   }
 }
 
+export const MIN_NODE_MAJOR = 24
+
+export function checkNodeVersion(output) {
+  const firstLine = String(output || '').split(/\r?\n/).map(l => l.trim()).find(Boolean) || ''
+  const match = firstLine.match(/v?(\d+)\.(\d+)\.(\d+)/)
+  if (!match) {
+    const label = firstLine || '(empty output)'
+    return {
+      ok: false,
+      detected: label,
+      message: `could not parse Node.js version from "${label}" — Node.js ${MIN_NODE_MAJOR} or higher is required`,
+      firstLine,
+    }
+  }
+  const major = Number(match[1])
+  const detected = match[0]
+  if (major >= MIN_NODE_MAJOR) {
+    return { ok: true, major, detected, firstLine }
+  }
+  return {
+    ok: false,
+    major,
+    detected,
+    firstLine,
+    message: `found ${detected}, but Node.js ${MIN_NODE_MAJOR} or higher is required`,
+  }
+}
+
+export function checkJdkVersion(output) {
+  const text = String(output || '')
+  const firstLine = text.split(/\r?\n/).map(l => l.trim()).find(Boolean) || ''
+  const quotedMatch = text.match(/\bversion\s+"([^"]+)"/i)
+  const fallbackMatch = !quotedMatch
+    ? firstLine.match(/^(?:(?:openjdk|java)\s+)?(\d+(?:\.\d+)*(?:[-+]\S*)?)(?:\s|$)/i)
+    : null
+  const ver = quotedMatch ? quotedMatch[1] : (fallbackMatch ? fallbackMatch[1] : null)
+  if (!ver) {
+    const label = firstLine || '(empty output)'
+    return {
+      ok: false,
+      detected: label,
+      firstLine,
+      message: `could not parse JDK version from "${label}" — JDK 21 is required`,
+    }
+  }
+  if (/^21(?:\.\d+)*(?:[-+].*)?$/.test(ver)) {
+    return { ok: true, detected: ver, firstLine }
+  }
+  return {
+    ok: false,
+    detected: ver,
+    firstLine,
+    message: `found JDK ${ver}, but JDK 21 is required`,
+  }
+}
+
 // ============================================================
 // Step 1 — Environment check
 // ============================================================
@@ -221,10 +278,26 @@ function checkTools() {
   log('\n== Step 1: Environment check ==')
   let allOk = true
 
-  if (!checkCmd('node', '--version', /v?24\.\d+\.\d+/, 'Node.js 24+', 'https://nodejs.org (LTS v24+)')) allOk = false
+  const nodeOut = run('node --version 2>&1', { ignoreErrors: true })
+  if (nodeOut === null || nodeOut === '') {
+    err('Node.js 24+ not found — https://nodejs.org (LTS v24+)')
+    allOk = false
+  } else {
+    const res = checkNodeVersion(nodeOut)
+    if (res.ok) ok(`Node.js 24+: ${res.firstLine}`)
+    else { err(`Node.js 24+: ${res.message} — https://nodejs.org (LTS v24+)`); allOk = false }
+  }
   if (!checkCmd('npm', '--version', /\d+\.\d+\.\d+/, 'npm', 'https://nodejs.org')) allOk = false
   if (!checkCmd('git', '--version', /\d+\.\d+\.\d+/, 'Git', 'https://git-scm.com')) allOk = false
-  if (!checkCmd('java', '-version', /21\.\d+\.\d+/, 'JDK 21', 'Install Temurin JDK 21, set JAVA_HOME')) allOk = false
+  const javaOut = run('java -version 2>&1', { ignoreErrors: true })
+  if (javaOut === null || javaOut === '') {
+    err('JDK 21 not found — Install Temurin JDK 21, set JAVA_HOME')
+    allOk = false
+  } else {
+    const res = checkJdkVersion(javaOut)
+    if (res.ok) ok(`JDK 21: ${res.firstLine}`)
+    else { err(`JDK 21: ${res.message} — Install Temurin JDK 21, set JAVA_HOME`); allOk = false }
+  }
   if (!checkCmd('adb', 'version', /Android Debug Bridge version 1\.\d+\.\d+/, 'adb', 'Install Android SDK platform-tools, set ANDROID_HOME')) allOk = false
   if (!checkCmd('sdkmanager', '--version', /\d+\.\d+/, 'sdkmanager', 'Install Android SDK command-line tools, set ANDROID_HOME')) allOk = false
 
@@ -491,7 +564,20 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error('FATAL:', e.message)
-  process.exit(1)
-})
+function isMainModule() {
+  if (!process.argv[1]) return false
+  const selfPath = fileURLToPath(import.meta.url)
+  const entryPath = resolve(process.argv[1])
+  try {
+    return realpathSync(entryPath) === realpathSync(selfPath)
+  } catch {
+    return entryPath === selfPath
+  }
+}
+
+if (isMainModule()) {
+  main().catch((e) => {
+    console.error('FATAL:', e.message)
+    process.exit(1)
+  })
+}
