@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 (2026-12-29)
+
+- Node.js version checks now compare the major version numerically (`>= 24`) instead of matching only `24.x` in `skills/mobile-game-init/init.mjs`, both `check-mobile-tools.js` template scripts, `skills/mobile-env-setup/check-mobile-tools.sh`, and `skills/mobile-env-setup/check-mobile-tools.ps1`. Older versions now report the detected version and state that Node.js 24 or higher is required.
+- JDK 21 version checks across all five checkers now accept both `21.0.x` and plain `"21"` (e.g. `openjdk version "21"`) while rejecting non-21 JDKs (including ones whose build dates contain `21`). Fixed `check-mobile-tools.ps1` stderr capture (`$ErrorActionPreference = 'Continue'`) and `$script:exitCode` scoping on Windows PowerShell 5.1, and replaced non-POSIX `\d` in `check-mobile-tools.sh`'s `adb` check.
+- Added `"engines": { "node": ">=24" }` to root `package.json` (and `package-lock.json`), `templates/package.json`, and `templates-blank/package.json`.
+- Added `tests/test-version-checks.mjs` covering Node 22 (fail), 24, 25, 26+ (pass), JDK `21.0.x` / plain `"21"` (pass), non-21 JDKs (fail), and `engines.node` across unit and CLI shims for all five checkers.
+- CI now runs `init-twice` (including `check-mobile-tools.sh` and `npm run check:tools`) and `config-init` APK builds on both Node 24 and Node 26 without hiding failures, and runs `tests/test-version-checks.mjs`.
+
 ## 1.1.0 (2026-12-28)
 
 - Question-driven initializer (`init.mjs --config`): adaptive interview via `questions.json`, infer-and-confirm summary (~3 questions for a card game), per-game `appName`/`appId` derived from the idea, `GAME.md` generation that never overwrites an edited file (writes `GAME.new.md` instead), Android `orientation` applied to manifest + web shell.

@@ -1,6 +1,6 @@
 {
   "name": "mobile-game-init-skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Agent skills and templates to initialize a Capacitor mobile game development environment — build, test, and optimize on real phones before you ever touch a store dashboard.",
   "repository": {
     "type": "git",
