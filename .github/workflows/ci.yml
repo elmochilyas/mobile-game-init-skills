@@ -95,6 +95,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Checkout skill pack
         uses: actions/checkout@v4
+      - name: Set up Android SDK ${{ env.ANDROID_API }}
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: latest
+          accept-android-sdk-licenses: true
       - name: Download and verify Godot 4.8 Linux x86_64
         run: |
           curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
