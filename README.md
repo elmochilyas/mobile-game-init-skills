@@ -163,6 +163,21 @@ chmod +x skills/mobile-env-setup/check-mobile-tools.sh
 
 Checks: Node 24+, npm, Git, JDK 21, adb, sdkmanager, SDK packages (`platform-tools`, `android-37`, `build-tools 37.0.0`), `JAVA_HOME`, `ANDRO_HOME`.
 
+## Godot 4.8 (optional MCP editing)
+
+`mobile-godot` uses the Godot command line for project creation, build/export, phone test and deploy, and optionally the pinned `tugcantopaloglu/godot-mcp` v3.5.0 (MIT, recorded with source and SHA-256 in `registry/mcp-servers.json`) for scenes, nodes, scripts, running the game and reading errors. Run these from a skill-pack checkout:
+
+```powershell
+# download + verify the release tarball, isolated npm install, add one project-level
+# OpenCode entry limited to this folder (backs up any existing opencode.json first)
+node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --godot "C:\path\to\Godot_v4.8-stable_win64_console.exe"
+
+# start the server, check permissions, call get_godot_version and outside-folder rejection
+node skills\mobile-godot\scripts\doctor.mjs --project "C:\path\to\fresh-game"
+```
+
+Read-only MCP tools are allowed; `godot_game_eval` and every tool that can delete, overwrite or change project/game state require confirmation (`ask`). Full tool mode is required so each operation has its own OpenCode permission action; compact mode is refused. Building and testing a Godot project never require the MCP.
+
 ## Next
 
 After init completes, your project is ready. Call `mobile-performance` or `mobile-frame-timing` to optimize for 60 fps on cheap phones. Call `mobile-publish-prep` only if you intend to ship to app stores.

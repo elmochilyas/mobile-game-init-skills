@@ -1,0 +1,21 @@
+[
+  {
+    "tool": "get_project_info",
+    "args": { "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game" }
+  },
+  {
+    "tool": "create_scene",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn",
+      "rootNodeType": "Control"
+    }
+  },
+  {
+    "tool": "read_scene",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn"
+    }
+  }
+]

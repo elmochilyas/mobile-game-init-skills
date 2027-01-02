@@ -1,0 +1,25 @@
+PASS project folder exists: C:\Users\elmoc\Desktop\godot-mcp-test\fresh-game
+PASS project folder is not home/Desktop/root: C:\Users\elmoc\Desktop\godot-mcp-test\fresh-game
+PASS opencode.json has mcp.servers.godot: C:\Users\elmoc\Desktop\godot-mcp-test\fresh-game\opencode.json
+PASS server type is local: local
+PASS command has executable and entrypoint
+PASS node executable exists: C:\Users\elmoc\AppData\Local\Microsoft\WinGet\Packages\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\node-v24.20.0-win-x64\node.exe
+PASS server entrypoint exists: C:\Users\elmoc\.mobile-game-init\tools\godot-mcp\3.5.0\server\node_modules\@tugcantopaloglu\godot-mcp\build\index.js
+PASS installed server version matches registry: 3.5.0 (registry 3.5.0)
+PASS GODOT_PATH is set and exists: C:\Users\elmoc\Desktop\godot-4.8-spike\tools\Godot_v4.8-stable_win64_console.exe
+PASS GODOT_MCP_ALLOWED_DIRS is this project folder only: C:\Users\elmoc\Desktop\godot-mcp-test\fresh-game
+PASS tool mode is full (per-tool permissions enforceable): full
+PASS opencode.json has permissions rules: 78 rules
+PASS permission rules require confirmation for game_eval and delete/overwrite tools: 34 read-only allow, 43 explicit ask
+PASS MCP server starts and answers initialize: godot-mcp 3.5.0 (protocol 2025-06-18)
+PASS MCP server version matches registry: 3.5.0 (registry 3.5.0)
+PASS MCP tools/list returns full tool set: 170 tools (expected 170)
+PASS game_eval is exposed as its own tool
+PASS every live MCP tool resolves to allow (read-only) or ask (everything else)
+PASS MCP server reaches Godot (get_godot_version): 4.8.stable.official.6b1d9928d
+PASS Godot reports tested 4.8 line: 4.8.stable.official.6b1d9928d
+PASS Godot executable exists: C:\Users\elmoc\Desktop\godot-4.8-spike\tools\Godot_v4.8-stable_win64_console.exe
+PASS MCP server rejects a folder outside GODOT_MCP_ALLOWED_DIRS: directory is outside the allowed roots (GODOT_MCP_ALLOWED_DIRS).
+PASS MCP server reads this Godot project (get_project_info): {"name":"Godot MCP Tap Proof","path":"C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game","godotVersion":"4.8.stable.official.6b1d9928d","isDotnet":false,"st
+
+RESULT: PASS (23 checks passed)

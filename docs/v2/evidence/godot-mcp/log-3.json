@@ -1,0 +1,85 @@
+{
+  "startedAt": "2027-01-02T08:57:57.603Z",
+  "projectDir": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+  "command": [
+    "C:\\Users\\elmoc\\AppData\\Local\\Microsoft\\WinGet\\Packages\\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\\node-v24.20.0-win-x64\\node.exe",
+    "C:\\Users\\elmoc\\.mobile-game-init\\tools\\godot-mcp\\3.5.0\\server\\node_modules\\@tugcantopaloglu\\godot-mcp\\build\\index.js"
+  ],
+  "environment": {
+    "GODOT_PATH": "C:\\Users\\elmoc\\Desktop\\godot-4.8-spike\\tools\\Godot_v4.8-stable_win64_console.exe",
+    "GODOT_MCP_ALLOWED_DIRS": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+    "GODOT_MCP_TOOL_MODE": "full"
+  },
+  "init": {
+    "serverInfo": {
+      "name": "godot-mcp",
+      "version": "3.5.0"
+    },
+    "protocolVersion": "2025-06-18"
+  },
+  "toolCount": 170,
+  "calls": [
+    {
+      "tool": "run_project",
+      "args": {
+        "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+        "headless": true,
+        "waitForBridge": true,
+        "bridgeTimeoutMs": 15000
+      },
+      "isError": false,
+      "ms": 1898,
+      "text": "{\"running\":true,\"interactionReady\":true,\"port\":57922,\"exitCode\":null,\"signal\":null}"
+    },
+    {
+      "tool": "game_get_scene_tree",
+      "args": {},
+      "isError": false,
+      "ms": 6,
+      "text": "{\"id\":2,\"success\":true,\"tree\":{\"children\":[{\"name\":\"McpInteractionServer\",\"type\":\"Node\"},{\"children\":[{\"name\":\"CounterLabel\",\"type\":\"Label\"},{\"name\":\"TapButton\",\"type\":\"Button\"}],\"name\":\"root\",\"type\":\"Control\"}],\"name\":\"root\",\"type\":\"Window\"}}"
+    },
+    {
+      "tool": "game_get_ui",
+      "args": {},
+      "isError": false,
+      "ms": 7,
+      "text": "{\"elements\":[{\"name\":\"root\",\"path\":\"/root/root\",\"position\":{\"x\":0,\"y\":0},\"size\":{\"height\":64,\"width\":64},\"type\":\"Control\"},{\"name\":\"CounterLabel\",\"path\":\"/root/root/CounterLabel\",\"position\":{\"x\":40,\"y\":320},\"size\":{\"height\":160,\"width\":640},\"text\":\"Counter: 0\",\"type\":\"Label\"},{\"name\":\"TapButton\",\"path\":\"/root/root/TapButton\",\"position\":{\"x\":110,\"y\":560},\"size\":{\"height\":260,\"width\":500},\"text\":\"TAP\",\"type\":\"Button\"}],\"id\":3,\"success\":true}"
+    },
+    {
+      "tool": "game_get_logs",
+      "args": {},
+      "isError": false,
+      "ms": 4,
+      "text": "{\"count\":5,\"logs\":[\"Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\",\"\",\"McpInteractionServer: Listening on 127.0.0.1:57922\",\"GODOT_MCP_PROOF_READY marker=1798880280.882 count=0\",\"McpInteractionServer: Client connected\"],\"nextCursor\":5,\"dropped\":false,\"hasMore\":false}"
+    },
+    {
+      "tool": "game_get_errors",
+      "args": {},
+      "isError": false,
+      "ms": 3,
+      "text": "{\"count\":0,\"errors\":[],\"nextCursor\":0,\"dropped\":false,\"hasMore\":false}"
+    },
+    {
+      "tool": "get_debug_output",
+      "args": {},
+      "isError": false,
+      "ms": 4,
+      "text": "{\"output\":[\"Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org\",\"\",\"McpInteractionServer: Listening on 127.0.0.1:57922\",\"GODOT_MCP_PROOF_READY marker=1798880280.882 count=0\",\"McpInteractionServer: Client connected\"],\"errors\":[],\"outputCursor\":5,\"errorCursor\":0,\"hasMore\":false,\"dropped\":false,\"running\":true,\"interactionConnected\":true,\"exitCode\":null,\"signal\":null}"
+    },
+    {
+      "tool": "stop_project",
+      "args": {},
+      "isError": false,
+      "ms": 80,
+      "text": "{\"message\":\"Godot project stopped\",\"finalOutput\":[],\"finalErrors\":[],\"hasMore\":false,\"exitCode\":null,\"signal\":\"SIGTERM\"}"
+    },
+    {
+      "tool": "get_debug_output",
+      "args": {},
+      "isError": false,
+      "ms": 2,
+      "text": "{\"output\":[],\"errors\":[],\"outputCursor\":5,\"errorCursor\":0,\"hasMore\":false,\"dropped\":false,\"running\":false,\"interactionConnected\":false,\"exitCode\":null,\"signal\":\"SIGTERM\"}"
+    }
+  ],
+  "finishedAt": "2027-01-02T08:58:01.037Z"
+}

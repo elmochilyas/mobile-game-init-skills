@@ -1,0 +1,411 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "godot": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\elmoc\\AppData\\Local\\Microsoft\\WinGet\\Packages\\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\\node-v24.20.0-win-x64\\node.exe",
+          "C:\\Users\\elmoc\\.mobile-game-init\\tools\\godot-mcp\\3.5.0\\server\\node_modules\\@tugcantopaloglu\\godot-mcp\\build\\index.js"
+        ],
+        "environment": {
+          "GODOT_PATH": "C:\\Users\\elmoc\\Desktop\\godot-4.8-spike\\tools\\Godot_v4.8-stable_win64_console.exe",
+          "GODOT_MCP_ALLOWED_DIRS": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+          "GODOT_MCP_TOOL_MODE": "full"
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "godot_*",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_get_debug_output",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_get_godot_version",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_lookup_godot_api",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_list_projects",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_get_project_info",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_get_uid",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_read_scene",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_read_project_settings",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_search_project_text",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_list_project_files",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_read_file",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_validate_script",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_validate_scripts",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_gdscript_lsp",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_editor_get_state",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_screenshot",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_ui",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_scene_tree",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_property",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_node_info",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_performance",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_wait",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_nodes_in_group",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_find_nodes_by_class",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_errors",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_logs",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_camera",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_raycast",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_get_audio",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_navigate_path",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_input_state",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_list_signals",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_await_signal",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_os_info",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "godot_game_eval",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_create_scene",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_load_sprite",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_export_mesh_library",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_save_scene",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_update_project_uids",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_modify_scene_node",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_remove_scene_node",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_modify_project_settings",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_attach_script",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_create_resource",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_write_file",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_delete_file",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_create_csharp_script",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_autoloads",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_input_map",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_export_presets",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_export_project",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_rename_file",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_resource",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_create_script",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_scene_signals",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_layers",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_plugins",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_shader",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_theme_resource",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_set_main_scene",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_scene_structure",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_translations",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_ci_pipeline",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_manage_docker_export",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_batch_scene_operations",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_gdscript_rename",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_editor_bridge",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_editor_edit",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_resource",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_serialize_state",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_script",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_remove_node",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_http_request",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_websocket",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_multiplayer",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "godot_game_rpc",
+      "resource": "*",
+      "effect": "ask"
+    }
+  ]
+}

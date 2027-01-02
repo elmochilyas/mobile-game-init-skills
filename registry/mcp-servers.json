@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "description": "Pinned external MCP servers integrated by mobile-game-init-skills. Each record is the source of truth for the setup command and doctor.",
+  "servers": [
+    {
+      "id": "godot-mcp",
+      "name": "tugcantopaloglu/godot-mcp",
+      "version": "3.5.0",
+      "licence": "MIT",
+      "licenceSource": "https://github.com/tugcantopaloglu/godot-mcp/blob/v3.5.0/LICENSE",
+      "source": "https://github.com/tugcantopaloglu/godot-mcp/tree/v3.5.0",
+      "sourceCommit": "ec345ca0dfb19533776ffb91495c17bc89269c73",
+      "releaseUrl": "https://github.com/tugcantopaloglu/godot-mcp/releases/tag/v3.5.0",
+      "checkedOn": "2027-01-02",
+      "download": {
+        "url": "https://github.com/tugcantopaloglu/godot-mcp/releases/download/v3.5.0/tugcantopaloglu-godot-mcp-3.5.0.tgz",
+        "file": "tugcantopaloglu-godot-mcp-3.5.0.tgz",
+        "size": 203594,
+        "sha256": "7dff40355454b5358b71fac28b57b6c93317dd048e85a114f5a185858969dc0b"
+      },
+      "install": {
+        "strategy": "release-tarball-dependency",
+        "ignoreScripts": true,
+        "note": "The release tarball ships the prebuilt build/ folder. Its package.json prepare script runs 'npm run build' (tsc && node scripts/build.js), but scripts/ and TypeScript are not in the tarball, so running it fails. npm install --ignore-scripts installs the shipped build without a rebuild."
+      },
+      "runtimeDependencies": {
+        "@modelcontextprotocol/server": "^2.5.0",
+        "axios": "^1.16.0",
+        "fs-extra": "^11.2.0",
+        "saxes": "^6.0.0"
+      },
+      "engines": {
+        "node": ">=20",
+        "godot": ">=4.4",
+        "testedGodot": "4.8"
+      },
+      "toolModes": {
+        "full": {
+          "tools": 170,
+          "toolsListBytes": 100001
+        },
+        "compact": {
+          "tools": 2,
+          "toolNames": ["godot_catalog", "godot_call"],
+          "toolsListBytes": 690
+        }
+      },
+      "selectedToolMode": "full",
+      "selectedToolModeReason": "OpenCode permission actions are per MCP tool (<server>_<tool>). Full mode exposes game_eval and every delete/overwrite tool as its own tool, so each can be set to ask. Compact mode exposes only godot_call, which can run any operation; per-operation rules like godot_game_eval would no longer match, so only a blanket ask on every godot_call would work.",
+      "permissionPolicy": {
+        "mcpServerName": "godot",
+        "readOnly": [
+          "get_debug_output",
+          "get_godot_version",
+          "lookup_godot_api",
+          "list_projects",
+          "get_project_info",
+          "get_uid",
+          "read_scene",
+          "read_project_settings",
+          "search_project_text",
+          "list_project_files",
+          "read_file",
+          "validate_script",
+          "validate_scripts",
+          "gdscript_lsp",
+          "editor_get_state",
+          "game_screenshot",
+          "game_get_ui",
+          "game_get_scene_tree",
+          "game_get_property",
+          "game_get_node_info",
+          "game_performance",
+          "game_wait",
+          "game_get_nodes_in_group",
+          "game_find_nodes_by_class",
+          "game_get_errors",
+          "game_get_logs",
+          "game_get_camera",
+          "game_raycast",
+          "game_get_audio",
+          "game_navigate_path",
+          "game_input_state",
+          "game_list_signals",
+          "game_await_signal",
+          "game_os_info"
+        ],
+        "requireConfirmation": [
+          "game_eval",
+          "create_scene",
+          "load_sprite",
+          "export_mesh_library",
+          "save_scene",
+          "update_project_uids",
+          "modify_scene_node",
+          "remove_scene_node",
+          "modify_project_settings",
+          "attach_script",
+          "create_resource",
+          "write_file",
+          "delete_file",
+          "create_csharp_script",
+          "manage_autoloads",
+          "manage_input_map",
+          "manage_export_presets",
+          "export_project",
+          "rename_file",
+          "manage_resource",
+          "create_script",
+          "manage_scene_signals",
+          "manage_layers",
+          "manage_plugins",
+          "manage_shader",
+          "manage_theme_resource",
+          "set_main_scene",
+          "manage_scene_structure",
+          "manage_translations",
+          "manage_ci_pipeline",
+          "manage_docker_export",
+          "batch_scene_operations",
+          "gdscript_rename",
+          "editor_bridge",
+          "editor_edit",
+          "game_resource",
+          "game_serialize_state",
+          "game_script",
+          "game_remove_node",
+          "game_http_request",
+          "game_websocket",
+          "game_multiplayer",
+          "game_rpc"
+        ],
+        "mutatingDefault": "ask",
+        "note": "Everything not listed as readOnly requires confirmation. The explicit requireConfirmation list mirrors upstream destructive annotations (including game_eval) and is kept as an audit trail; a catch-all godot_* ask rule covers additive and unclassified runtime tools too."
+      },
+      "sourcesForPolicy": "build/tool-annotations.js in the verified v3.5.0 release tarball (READ_ONLY / DESTRUCTIVE sets)"
+    }
+  ]
+}

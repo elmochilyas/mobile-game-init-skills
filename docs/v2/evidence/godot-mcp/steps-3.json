@@ -1,0 +1,39 @@
+[
+  {
+    "tool": "run_project",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "headless": true,
+      "waitForBridge": true,
+      "bridgeTimeoutMs": 15000
+    }
+  },
+  {
+    "tool": "game_get_scene_tree",
+    "args": {}
+  },
+  {
+    "tool": "game_get_ui",
+    "args": {}
+  },
+  {
+    "tool": "game_get_logs",
+    "args": {}
+  },
+  {
+    "tool": "game_get_errors",
+    "args": {}
+  },
+  {
+    "tool": "get_debug_output",
+    "args": {}
+  },
+  {
+    "tool": "stop_project",
+    "args": {}
+  },
+  {
+    "tool": "get_debug_output",
+    "args": {}
+  }
+]

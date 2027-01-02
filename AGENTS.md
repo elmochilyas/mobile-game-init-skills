@@ -58,6 +58,7 @@ For any mobile game development task, load the `mobile-game-router` skill first.
 | `mobile-performance` | Profile FPS, hit 60 fps targets |
 | `mobile-frame-timing` | CDP frame-timing pass/fail |
 | `mobile-publish-prep` | Signing, versioning, store metadata (optional) |
+| `mobile-godot` | Godot 4.8: CLI create/build/export/test/deploy; optional pinned `godot-mcp` for scenes/nodes/scripts/run/errors |
 
 ## Local build & test (no publishing unless you call `mobile-publish-prep`)
 

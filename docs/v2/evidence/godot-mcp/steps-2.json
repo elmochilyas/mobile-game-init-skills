@@ -1,0 +1,99 @@
+[
+  {
+    "tool": "modify_scene_node",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn",
+      "nodePath": "root",
+      "properties": {
+        "layout_mode": 3,
+        "anchors_preset": 15,
+        "anchor_right": 1.0,
+        "anchor_bottom": 1.0,
+        "grow_horizontal": 2,
+        "grow_vertical": 2
+      }
+    }
+  },
+  {
+    "tool": "add_node",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn",
+      "parentNodePath": "root",
+      "nodeType": "Label",
+      "nodeName": "CounterLabel",
+      "properties": {
+        "text": "Counter: 0",
+        "horizontal_alignment": 1,
+        "vertical_alignment": 1,
+        "layout_mode": 1,
+        "anchors_preset": 0,
+        "offset_left": 40,
+        "offset_top": 320,
+        "offset_right": 680,
+        "offset_bottom": 480,
+        "theme_override_font_sizes/font_size": 64
+      }
+    }
+  },
+  {
+    "tool": "add_node",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn",
+      "parentNodePath": "root",
+      "nodeType": "Button",
+      "nodeName": "TapButton",
+      "properties": {
+        "text": "TAP",
+        "layout_mode": 1,
+        "anchors_preset": 0,
+        "offset_left": 110,
+        "offset_top": 560,
+        "offset_right": 610,
+        "offset_bottom": 820,
+        "theme_override_font_sizes/font_size": 72
+      }
+    }
+  },
+  {
+    "tool": "create_script",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scriptPath": "counter.gd",
+      "extends": "Control",
+      "source": "extends Control\n\nvar count: int = 0\nvar run_marker: String = \"\"\n\n@onready var counter_label: Label = $CounterLabel\n@onready var tap_button: Button = $TapButton\n\n\nfunc _ready() -> void:\n\trun_marker = str(Time.get_unix_time_from_system())\n\tcounter_label.text = \"Counter: %d\" % count\n\ttap_button.pressed.connect(_on_tap)\n\tprint(\"GODOT_MCP_PROOF_READY marker=\", run_marker, \" count=\", count)\n\n\nfunc _on_tap() -> void:\n\tcount += 1\n\tcounter_label.text = \"Counter: %d\" % count\n\tprint(\"GODOT_MCP_PROOF_TAP marker=\", run_marker, \" count=\", count)\n"
+    }
+  },
+  {
+    "tool": "attach_script",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn",
+      "nodePath": "root",
+      "scriptPath": "counter.gd"
+    }
+  },
+  {
+    "tool": "set_main_scene",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn"
+    }
+  },
+  {
+    "tool": "validate_script",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scriptPath": "counter.gd"
+    }
+  },
+  {
+    "tool": "read_scene",
+    "args": {
+      "projectPath": "C:\\Users\\elmoc\\Desktop\\godot-mcp-test\\fresh-game",
+      "scenePath": "main.tscn"
+    }
+  }
+]
