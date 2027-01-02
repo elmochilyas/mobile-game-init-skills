@@ -77,6 +77,60 @@ jobs:
       - name: Run doctor for every agent (server starts, reaches Godot, permissions enforced by config)
         run: node skills/mobile-godot/scripts/doctor.mjs --project /tmp/godot-mcp-game --agent all
 
+  # 1c. Godot starter: build the experimental Godot starter APK through init.mjs.
+  #     Godot is labeled "experimental" in rules.mjs until this job passes AND
+  #     the starter is verified on a phone through init.mjs.
+  godot-starter:
+    name: Godot starter APK through init.mjs (experimental)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Checkout skill pack
+        uses: actions/checkout@v4
+      - name: Download and verify Godot 4.8 Linux x86_64
+        run: |
+          curl -fsSL -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          echo "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b  /tmp/godot.zip" | sha512sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+      - name: Create an empty project folder with a Godot game.json
+        run: |
+          rm -rf /tmp/godot-starter-game && mkdir -p /tmp/godot-starter-game
+          cat > /tmp/godot-starter-game/game.json <<'EOF'
+          {
+            "version": 1,
+            "idea": "Tap the TAP button to raise a counter on a 2D Android screen",
+            "appName": "Godot Starter CI",
+            "appId": "io.github.elmochilyas.godotstarterci",
+            "answers": {
+              "genre": "runner",
+              "dimension": "2d",
+              "players": "single",
+              "platform": ["android"],
+              "enginePreference": "godot",
+              "coreLoop": "Tap the TAP button to increase the counter.",
+              "orientation": "portrait"
+            }
+          }
+          EOF
+      - name: Run init.mjs --config to scaffold and build the Godot starter APK
+        run: |
+          node skills/mobile-game-init/init.mjs \
+            --config /tmp/godot-starter-game/game.json \
+            --project /tmp/godot-starter-game \
+            --godot /tmp/godot/Godot_v4.8-stable_linux.x86_64
+      - name: Verify the Godot debug APK was built
+        run: |
+          test -f /tmp/godot-starter-game/build/game-debug.apk && echo "Godot starter APK built" || { echo "Godot starter APK missing"; exit 1; }
+
   # 2. Run init.mjs from an installed copy of the skills, in an empty folder, twice (idempotency)
   init-twice:
     name: Run init.mjs twice (Node ${{ matrix.node-version }})

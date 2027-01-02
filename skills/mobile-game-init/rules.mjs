@@ -107,10 +107,13 @@ export function decidePath(answers = {}) {
   if (engine === 'godot') {
     return {
       path: 'godot-android',
-      support: 'supported',
+      // Label Godot EXPERIMENTAL until the CI "godot-starter" job builds the
+      // starter APK through init.mjs AND it is verified on a phone through
+      // init.mjs. After that, promote to 'supported'.
+      support: 'experimental',
       reason: `2D ${genre} for Android fits the Godot starter template (enginePreference: godot, dimension: 2d, players: single, platform includes android)`,
       advice: [
-        'Generating the Godot starter — a neutral 2D Android project with one interaction (tap to change a counter) plus GAME.md and game.json.',
+        'Generating the EXPERIMENTAL Godot starter — a neutral 2D Android project with one interaction (tap to change a counter) plus GAME.md and game.json.',
         'Build/export/install from the Godot command line (no MCP required): see the "What it does" section in the mobile-game-init SKILL.md.',
         ...platformAdvice,
       ],

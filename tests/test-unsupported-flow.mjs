@@ -83,14 +83,27 @@ for (const answers of [
 console.log('[PASS] decidePath: 3D advice names a 3D engine (Unity/Godot/Three.js) and never Phaser')
 
 // Other unsupported branches still route to unsupported (the question applies beyond 3D).
+// 2D Godot IS buildable (experimental); other non-Phaser engines are NOT.
 for (const [name, answers] of [
   ['online multiplayer', { ...BASE, genre: 'platformer', players: 'online' }],
   ['iOS-only', { ...BASE, genre: 'platformer', platform: ['ios'] }],
-  ['2D non-Phaser engine', { ...BASE, genre: 'rpg', enginePreference: 'godot' }],
+  ['2D Unity engine', { ...BASE, genre: 'rpg', enginePreference: 'unity' }],
+  ['2D threejs engine', { ...BASE, genre: 'rpg', enginePreference: 'threejs' }],
 ]) {
   assert.equal(decidePath(answers).support, 'unsupported', `${name} routes to unsupported`)
 }
-console.log('[PASS] decidePath: online / no-android / non-Phaser-engine inferences are unsupported too')
+console.log('[PASS] decidePath: online / no-android / non-Phaser-engine (except Godot) inferences are unsupported too')
+
+// 2D Godot is buildable (experimental) for single-device Android.
+for (const [name, answers] of [
+  ['2D Godot runner', { ...BASE, enginePreference: 'godot' }],
+  ['2D Godot puzzle', { ...BASE, genre: 'puzzle', enginePreference: 'godot' }],
+]) {
+  const decision = decidePath(answers)
+  assert.equal(decision.support, 'experimental', `${name} routes to experimental (Godot buildable)`)
+  assert.equal(decision.path, 'godot-android', `${name} uses the godot-android path`)
+}
+console.log('[PASS] decidePath: 2D Godot is buildable (experimental) for single-device Android')
 
 // --- mobile-game-init SKILL.md: explain-first, never confirm unsupported ---
 const initSkill = read('skills/mobile-game-init/SKILL.md')

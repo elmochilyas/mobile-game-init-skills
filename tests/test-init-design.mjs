@@ -45,9 +45,10 @@ const cases = [
   { name: 'top-down shooter, local players', answers: { ...BASE, genre: 'shooter', players: 'local' }, support: 'experimental', path: 'phaser-capacitor-blank', reasonIncludes: 'experimental' },
   { name: 'tower defense (engine omitted)', answers: { genre: 'tower-defense', dimension: '2d', players: 'single', platform: ['android'] }, support: 'experimental', path: 'phaser-capacitor-blank', reasonIncludes: 'experimental' },
   { name: 'free-text pet care (genre other)', answers: { ...BASE, genre: 'other' }, support: 'experimental', path: 'phaser-capacitor-blank', reasonIncludes: 'experimental' },
-  // Godot: any 2D single-device Android game builds the Godot starter.
-  { name: 'godot runner', answers: { ...BASE, enginePreference: 'godot' }, support: 'supported', path: 'godot-android', reasonIncludes: 'Godot starter' },
-  { name: 'godot puzzle android+ios', answers: { ...BASE, genre: 'puzzle', enginePreference: 'godot', platform: ['android', 'ios'] }, support: 'supported', path: 'godot-android', reasonIncludes: 'Godot starter' },
+  // Godot: any 2D single-device Android game builds the Godot starter (experimental until the CI
+  // godot-starter job builds it and it is verified on a phone through init.mjs).
+  { name: 'godot runner', answers: { ...BASE, enginePreference: 'godot' }, support: 'experimental', path: 'godot-android', reasonIncludes: 'Godot starter' },
+  { name: 'godot puzzle android+ios', answers: { ...BASE, genre: 'puzzle', enginePreference: 'godot', platform: ['android', 'ios'] }, support: 'experimental', path: 'godot-android', reasonIncludes: 'Godot starter' },
   { name: 'godot 3d unsupported', answers: { ...BASE, genre: 'racing', dimension: '3d', enginePreference: 'godot' }, support: 'unsupported', path: 'advice-only', reasonIncludes: '3D' },
   { name: 'godot online unsupported', answers: { ...BASE, genre: 'platformer', players: 'online', enginePreference: 'godot' }, support: 'unsupported', path: 'advice-only', reasonIncludes: 'Online multiplayer' },
   { name: 'godot no-android unsupported', answers: { ...BASE, genre: 'platformer', platform: ['ios'], enginePreference: 'godot' }, support: 'unsupported', path: 'advice-only', reasonIncludes: 'Android is not selected' },
@@ -158,13 +159,13 @@ for (const [name, raw] of invalidCases) {
   const godotConfig = validateGameConfig(makeConfig({ ...BASE, genre: 'puzzle', enginePreference: 'godot' })).config
   const godotDecision = decidePath(godotConfig.answers)
   const godotDoc = renderGodotGameDoc(godotConfig, godotDecision)
-  assert.ok(godotDecision.support === 'supported')
+  assert.ok(godotDecision.support === 'experimental')
   assert.ok(godotDoc.includes('Path: `godot-android`'))
-  assert.ok(godotDoc.includes('Support: **supported**'))
+  assert.ok(godotDoc.includes('Support: **experimental**'))
   assert.ok(godotDoc.includes('godot --headless --path <project> --export-debug Android build/game-debug.apk'))
   assert.ok(godotDoc.includes('no MCP required'))
   assert.ok(godotDoc.includes(getDefaultCoreLoop('puzzle')), 'genre default core loop used when omitted')
-  console.log('[PASS] GAME.md (godot starter) says supported, Godot command-line build, no MCP')
+  console.log('[PASS] GAME.md (godot starter) says experimental, Godot command-line build, no MCP')
 
   const noLoop = validateGameConfig(makeConfig({ ...BASE, genre: 'platformer' })).config
   const fallbackDoc = renderGameDoc(noLoop, decidePath(noLoop.answers))
