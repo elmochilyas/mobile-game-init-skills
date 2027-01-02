@@ -108,10 +108,13 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
       - name: Install Godot 4.8 Android export templates
         run: |
-          curl -fsSL -o /tmp/godot-export-templates.tpz https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_export.tpz
           mkdir -p /home/runner/.local/share/godot/export_templates/4.8.stable
-          unzip -q -o /tmp/godot-export-templates.tpz -d /home/runner/.local/share/godot/export_templates/4.8.stable
-          test -f /home/runner/.local/share/godot/export_templates/4.8.stable/android_debug.apk
+          curl -fsSL -o /tmp/android_debug.apk https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_android_debug.perfetto.apk
+          echo "3d2b967634d77561beb552ccdb47fa9b9b1d2d6ef5d068e464ba1c3cf2e131d9  /tmp/android_debug.apk" | sha256sum -c -
+          curl -fsSL -o /tmp/android_release.apk https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_android_release.perfetto.apk
+          echo "530c649826e51a357093ad8a2f8d00ced04e4a811659291080968cc192c51f01  /tmp/android_release.apk" | sha256sum -c -
+          cp /tmp/android_debug.apk /home/runner/.local/share/godot/export_templates/4.8.stable/android_debug.apk
+          cp /tmp/android_release.apk /home/runner/.local/share/godot/export_templates/4.8.stable/android_release.apk
       - name: Create an empty project folder with a Godot game.json
         run: |
           rm -rf /tmp/godot-starter-game && mkdir -p /tmp/godot-starter-game
