@@ -147,18 +147,23 @@
     {
       "id": "enginePreference",
       "header": "Engine",
-      "question": "Any engine preference? Phaser is the supported path here.",
+      "question": "Which engine should build it? Both Phaser and Godot can build 2D Android games; pick one.",
       "type": "choice",
       "options": [
         {
           "value": "phaser",
           "label": "Phaser (Recommended)",
-          "description": "Supported path: the generated Phaser+Capacitor project."
+          "description": "Supported runner template (full gameplay loop) or experimental blank starter for other 2D genres."
+        },
+        {
+          "value": "godot",
+          "label": "Godot",
+          "description": "Godot starter — a neutral 2D Android project with one tap interaction; build/export from the Godot command line, no MCP needed."
         },
         {
           "value": "no-preference",
           "label": "No preference",
-          "description": "Same Phaser path — no engine stated. Default if unsure."
+          "description": "Let the skill pick (defaults to Phaser)."
         }
       ],
       "default": "phaser"

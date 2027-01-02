@@ -3,8 +3,9 @@
 //
 // decidePath(answers) -> { path, support, reason, advice }
 //
-//   support 'supported'   — genre is "runner" and the answers fit the
-//                           Phaser+Capacitor runner template (templates/).
+//   support 'supported'   — genre is "runner" with Phaser (Phaser+Capacitor
+//                           runner template), OR any 2D single-device Android
+//                           game with the Godot engine (Godot starter template).
 //   support 'experimental'— any other 2D genre that fits Phaser+Capacitor:
 //                           generates the blank starter (templates-blank/,
 //                           title/pause/save/back button, no runner gameplay).
@@ -12,7 +13,7 @@
 //
 // Precedence for the unsupported reason is fixed (first match wins):
 //   missing/invalid answer > dimension (3d) > players (online)
-//   > platform (android not selected) > engine (not Phaser/no-preference).
+//   > platform (android not selected) > engine (not Phaser/no-preference/godot).
 
 export const GENRES = [
   'runner', 'platformer', 'puzzle', 'shooter', 'racing',
@@ -95,17 +96,33 @@ export function decidePath(answers = {}) {
     ])
   }
 
-  if (engine !== 'phaser' && engine !== 'no-preference') {
-    return unsupported(`Engine "${engine}" is not Phaser — only the Phaser+Capacitor path is generated (enginePreference: ${engine})`, [
-      `Build it in ${engine === 'threejs' ? 'Three.js' : engine[0].toUpperCase() + engine.slice(1)} with its mobile/Android export.`,
-      'Or switch to Phaser: 2D touch games are its sweet spot, and this pack generates that project for you.',
-    ])
-  }
-
-  // From here on an Android project will be generated. Extra platforms are advice-only.
+  // From here on an Android project will be generated. Extra platforms are
+  // advice-only. Engine preference decides which starter template is used:
+  // Phaser (supported runner / experimental blank) or Godot (supported Godot
+  // starter for any 2D single-device Android game).
   const platformAdvice = platforms
     .filter((p) => p !== 'android')
     .map((p) => PLATFORM_ADVICE[p])
+
+  if (engine === 'godot') {
+    return {
+      path: 'godot-android',
+      support: 'supported',
+      reason: `2D ${genre} for Android fits the Godot starter template (enginePreference: godot, dimension: 2d, players: single, platform includes android)`,
+      advice: [
+        'Generating the Godot starter — a neutral 2D Android project with one interaction (tap to change a counter) plus GAME.md and game.json.',
+        'Build/export/install from the Godot command line (no MCP required): see the "What it does" section in the mobile-game-init SKILL.md.',
+        ...platformAdvice,
+      ],
+    }
+  }
+
+  if (engine !== 'phaser' && engine !== 'no-preference') {
+    return unsupported(`Engine "${engine}" is not Phaser or Godot — only the Phaser+Capacitor and Godot starter paths are generated (enginePreference: ${engine})`, [
+      `Build it in ${engine === 'threejs' ? 'Three.js' : engine[0].toUpperCase() + engine.slice(1)} with its mobile/Android export.`,
+      'Or switch to Phaser (2D touch games) or Godot (this pack generates a Godot starter for 2D Android games).',
+    ])
+  }
 
   if (genre === 'runner') {
     return {

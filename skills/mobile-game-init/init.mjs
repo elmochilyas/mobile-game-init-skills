@@ -32,7 +32,7 @@ import { join, resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { decidePath } from './rules.mjs'
 import { validateGameConfig, deriveAppName, appIdFromAppName } from './validate-config.mjs'
-import { renderGameDoc, writeGameDoc } from './game-doc.mjs'
+import { renderGameDoc, renderGodotGameDoc, writeGameDoc } from './game-doc.mjs'
 
 const SCRIPT_DIR = dirname(resolve(process.argv[1] || '.'))
 const args = process.argv.slice(2)
@@ -61,6 +61,11 @@ const PROJECT_ROOT = resolve(values.project ?? process.cwd())
 // 2. --config experimental -> ../mobile-capacitor-scaffold/templates-blank/
 // 3. SCRIPT_DIR/../mobile-capacitor-scaffold/templates/ (default, unchanged)
 let TEMPLATES_DIR = resolve(values.templates ?? join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates'))
+// Godot starter templates (used when gameDecision.path === 'godot-android').
+let GODOT_TEMPLATES_DIR = resolve(join(SCRIPT_DIR, '..', 'mobile-capacitor-scaffold', 'templates-godot'))
+// Godot executable: --godot <path> or GODOT_PATH env var. Required to build a
+// Godot project; the build uses the Godot command line, not the MCP.
+let GODOT_PATH = values.godot ?? process.env.GODOT_PATH ?? null
 // Precedence: explicit CLI flags > game.json > defaults (resolved in loadConfig).
 let APP_ID = values['app-id'] ?? 'com.example.mygame'
 let APP_NAME = values['app-name'] ?? 'My Mobile Game'
@@ -323,6 +328,19 @@ function checkTools() {
   ok('Environment check passed')
 }
 
+function checkGodot() {
+  log('\n== Step 1b: Godot executable ==')
+  if (!GODOT_PATH) {
+    err('Godot executable not found — pass --godot <path to Godot 4.x console/editor exe> or set GODOT_PATH')
+    return
+  }
+  if (!existsSync(GODOT_PATH) || !statSync(GODOT_PATH).isFile()) {
+    err(`Godot executable not found at ${GODOT_PATH} — pass --godot <path> or set GODOT_PATH`)
+    return
+  }
+  ok(`Godot: ${GODOT_PATH}`)
+}
+
 // ============================================================
 // Step 2 — Copy templates (never overwrite user files)
 // ============================================================
@@ -345,17 +363,21 @@ function copyDirRecursive(src, dest) {
 }
 
 function scaffold() {
+  const isGodot = Boolean(gameConfig && gameDecision && gameDecision.path === 'godot-android')
+  const templateDir = isGodot ? GODOT_TEMPLATES_DIR : TEMPLATES_DIR
   log('\n== Step 2: Scaffold templates ==')
-  if (!existsSync(TEMPLATES_DIR)) {
-    err(`Templates directory not found: ${TEMPLATES_DIR}`)
+  if (!existsSync(templateDir)) {
+    err(`Templates directory not found: ${templateDir}`)
     err('Run init.mjs from inside skills/mobile-game-init/ or pass --templates <path>')
     process.exit(1)
   }
   if (!existsSync(PROJECT_ROOT)) mkdirSync(PROJECT_ROOT, { recursive: true })
-  copyDirRecursive(TEMPLATES_DIR, PROJECT_ROOT)
-  ok(`Templates copied from ${TEMPLATES_DIR} (existing files not overwritten)`)
+  copyDirRecursive(templateDir, PROJECT_ROOT)
+  ok(`Templates copied from ${templateDir} (existing files not overwritten)`)
   if (gameConfig && gameDecision && gameDecision.support !== 'unsupported') {
-    const result = writeGameDoc(PROJECT_ROOT, renderGameDoc(gameConfig, gameDecision))
+    const result = isGodot
+      ? writeGameDoc(PROJECT_ROOT, renderGodotGameDoc(gameConfig, gameDecision))
+      : writeGameDoc(PROJECT_ROOT, renderGameDoc(gameConfig, gameDecision))
     if (result.action === 'written') ok('GAME.md generated from game.json')
     else if (result.action === 'unchanged') ok('GAME.md already up to date')
     else warn(`GAME.md already exists and differs (edited?) — wrote ${result.path} instead; GAME.md was NOT overwritten. Review ${result.path} and move it yourself if wanted.`)
@@ -372,6 +394,7 @@ function replacePlaceholders() {
     'package.json',
     'AGENTS.md',
     'www/index.html',
+    ...(Boolean(gameDecision && gameDecision.path === 'godot-android') ? ['project.godot', 'export_presets.cfg'] : []),
   ]
   let replaced = 0
   for (const file of FILES) {
@@ -395,6 +418,10 @@ function replacePlaceholders() {
 // ============================================================
 function installDeps() {
   log('\n== Step 4: Install dependencies ==')
+  if (Boolean(gameDecision && gameDecision.path === 'godot-android')) {
+    ok('Godot project — no Node dependencies to install')
+    return
+  }
   if (existsSync(join(PROJECT_ROOT, 'node_modules'))) {
     ok('node_modules exists — skipping npm install')
     return
@@ -408,6 +435,10 @@ function installDeps() {
 // ============================================================
 function addAndroid() {
   log('\n== Step 5: Add Android platform ==')
+  if (Boolean(gameDecision && gameDecision.path === 'godot-android')) {
+    ok('Godot project — Android is part of the Godot export, no Capacitor platform to add')
+    return
+  }
   if (existsSync(join(PROJECT_ROOT, 'android'))) {
     ok('android/ exists — skipping cap add android')
     return
@@ -426,6 +457,25 @@ function applyOrientation() {
   if (!gameConfig) return
   const orientation = gameConfig.answers.orientation ?? 'portrait'
   log('\n== Step 5b: Apply orientation ==')
+
+  // Godot: window/handheld/orientation in project.godot (1 = portrait,
+  // 0 = landscape). The template ships portrait; flip to landscape when asked.
+  if (Boolean(gameDecision && gameDecision.path === 'godot-android')) {
+    const projectPath = join(PROJECT_ROOT, 'project.godot')
+    if (existsSync(projectPath)) {
+      const before = readFileSync(projectPath, 'utf8')
+      const value = orientation === 'landscape' ? 0 : 1
+      let content = before.replace(/window\/handheld\/orientation=\d+/, `window/handheld/orientation=${value}`)
+      if (content !== before) {
+        writeFileSync(projectPath, content, 'utf8')
+        ok(`project.godot: window/handheld/orientation=${value} (${orientation})`)
+      } else {
+        log(`  (project.godot already ${orientation})`)
+      }
+    }
+    return
+  }
+
   const width = orientation === 'landscape' ? 640 : 360
   const height = orientation === 'landscape' ? 360 : 640
 
@@ -474,7 +524,20 @@ function applyOrientation() {
 // Step 6 — Build
 // ============================================================
 function build() {
+  const isGodot = Boolean(gameDecision && gameDecision.path === 'godot-android')
   log('\n== Step 6: Build debug APK ==')
+  if (isGodot) {
+    if (!GODOT_PATH) {
+      err('Godot executable not found — pass --godot <path> or set GODOT_PATH')
+      return
+    }
+    const buildDir = join(PROJECT_ROOT, 'build')
+    if (!existsSync(buildDir)) mkdirSync(buildDir, { recursive: true })
+    const apk = join(buildDir, 'game-debug.apk')
+    run(`"${GODOT_PATH}" --headless --path "${PROJECT_ROOT}" --export-debug Android "${apk}"`)
+    ok('Godot debug APK built')
+    return
+  }
   run('npm run build:android')
   ok('Debug APK built')
 }
@@ -483,6 +546,14 @@ function build() {
 // Step 7 — Install on device (only if phone connected)
 // ============================================================
 function installOnDevice() {
+  const isGodot = Boolean(gameDecision && gameDecision.path === 'godot-android')
+  const apkPath = isGodot
+    ? join(PROJECT_ROOT, 'build', 'game-debug.apk')
+    : join(PROJECT_ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')
+  const apkHint = isGodot
+    ? 'build/game-debug.apk'
+    : 'android/app/build/outputs/apk/debug/app-debug.apk'
+
   log('\n== Step 7: Device test ==')
   let devices
   try {
@@ -509,18 +580,22 @@ function installOnDevice() {
 
   if (!authorizedDevice) {
     warn('No authorized Android device found (all devices unauthorized/offline or none connected)')
-    log('  APK is built at android/app/build/outputs/apk/debug/app-debug.apk')
+    log(`  APK is built at ${apkHint}`)
     log('  Plug in a phone with USB debugging, authorize the computer, then run: npm run test:device')
     return
   }
 
+  const manualHint = isGodot
+    ? `adb -s ${authorizedDevice} install -r build/game-debug.apk`
+    : `adb -s ${authorizedDevice} install -r android/app/build/outputs/apk/debug/app-debug.apk`
+
   log(`Installing APK on authorized device ${authorizedDevice}...`)
-  const installResult = run(`adb -s ${authorizedDevice} install -r android/app/build/outputs/apk/debug/app-debug.apk 2>&1`, { ignoreErrors: true })
+  const installResult = run(`adb -s ${authorizedDevice} install -r "${apkPath}" 2>&1`, { ignoreErrors: true })
   if (installResult === null || installResult.includes('Failure') || installResult.includes('ERROR')) {
     err(`adb install failed on device ${authorizedDevice}`)
     err(`  Output: ${installResult || '(no output)'}`)
-    log('  APK is at android/app/build/outputs/apk/debug/app-debug.apk')
-    log('  Install manually with: adb -s ' + authorizedDevice + ' install -r android/app/build/outputs/apk/debug/app-debug.apk')
+    log(`  APK is at ${apkHint}`)
+    log('  Install manually with: ' + manualHint)
     return
   }
   ok(`APK installed on device ${authorizedDevice}`)
@@ -544,6 +619,13 @@ async function main() {
   log(`App name: ${APP_NAME}`)
 
   checkTools()
+  if (Boolean(gameDecision && gameDecision.path === 'godot-android')) {
+    checkGodot()
+    if (failures > 0) {
+      log('\nFix the missing Godot executable, then re-run init.mjs.')
+      process.exit(1)
+    }
+  }
   scaffold()
   replacePlaceholders()
   installDeps()
