@@ -168,15 +168,17 @@ Checks: Node 24+, npm, Git, JDK 21, adb, sdkmanager, SDK packages (`platform-too
 `mobile-godot` uses the Godot command line for project creation, build/export, phone test and deploy, and optionally the pinned `tugcantopaloglu/godot-mcp` v3.5.0 (MIT, recorded with source and SHA-256 in `registry/mcp-servers.json`) for scenes, nodes, scripts, running the game and reading errors. Run these from a skill-pack checkout:
 
 ```powershell
-# download + verify the release tarball, isolated npm install, add one project-level
-# OpenCode entry limited to this folder (backs up any existing opencode.json first)
+# install server + configure one fresh game folder for OpenCode (default)
 node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --godot "C:\path\to\Godot_v4.8-stable_win64_console.exe"
 
-# start the server, check permissions, call get_godot_version and outside-folder rejection
-node skills\mobile-godot\scripts\doctor.mjs --project "C:\path\to\fresh-game"
+# configure the same folder for all supported agents at once (--agent opencode,claude-code,codex,...)
+node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --godot "C:\path\to\Godot_v4.8-stable_win64_console.exe" --agent all
+
+# verify config, permissions, handshake and Godot reachability for each agent
+node skills\mobile-godot\scripts\doctor.mjs --project "C:\path\to\fresh-game" --agent all
 ```
 
-Read-only MCP tools are allowed; `godot_game_eval` and every tool that can delete, overwrite or change project/game state require confirmation (`ask`). Full tool mode is required so each operation has its own OpenCode permission action; compact mode is refused. Building and testing a Godot project never require the MCP.
+Setup writes one project-level godot entry per selected agent (OpenCode `opencode.json`, Claude Code `.mcp.json` + `.claude/settings.json`, Codex `.codex/config.toml`, Gemini CLI `.gemini/settings.json`, Copilot CLI/VS Code shared `.mcp.json`, Antigravity `.agents/mcp_config.json`; Cursor MCP is skipped). Each agent's config enforces the same policy: the 34 read-only tools are allowed/exposed, `godot_game_eval` and every mutating tool require confirmation or are hidden. Full tool mode is required; compact mode is refused. The `mobile-godot` skill is copied into each agent's project skill folder. Backups are written before any change and uninstall removes only what setup added. Building and testing a Godot project never require the MCP.
 
 ## Next
 

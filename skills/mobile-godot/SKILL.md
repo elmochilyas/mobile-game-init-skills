@@ -14,22 +14,40 @@ The MCP is an optional editing helper. Building, exporting, installing and testi
 Run from the skill-pack checkout. Replace `<godot-exe>` with the Godot 4.8 console/editor executable; do not add it to the system PATH or change persistent environment variables unless the user asks.
 
 ```powershell
-# install server + configure one fresh game folder (backs up existing opencode.json)
+# install server + configure one fresh game folder for OpenCode (default when --agent is omitted)
 node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --godot "C:\path\to\Godot_v4.8-stable_win64_console.exe"
 
+# configure the same folder for all installed / supported agents at once
+node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --godot "C:\path\to\Godot_v4.8-stable_win64_console.exe" --agent all
+
 # verify config, permissions, handshake and Godot reachability
-node skills\mobile-godot\scripts\doctor.mjs --project "C:\path\to\fresh-game"
+node skills\mobile-godot\scripts\doctor.mjs --project "C:\path\to\fresh-game" --agent all
 ```
 
 The setup command:
 
 - downloads the official `v3.5.0` release tarball, verifies its pinned SHA-256 from `registry/mcp-servers.json`, and installs it as an isolated local npm dependency with `npm install --ignore-scripts` (default `~/.mobile-game-init/tools/godot-mcp/3.5.0`; override with `--dir <folder>`). It never installs globally and never runs the upstream `prepare` build script (the release tarball is prebuilt and does not include the files that script needs).
-- writes one project-level entry `mcp.servers.godot` in `<fresh-game>\opencode.json`, launching an absolute Node path plus the installed entrypoint. Any existing `opencode.json` is backed up as `opencode.json.bak-<timestamp>` first.
-- sets `GODOT_MCP_ALLOWED_DIRS` to that one project folder only. Never use the home folder, Desktop itself, a drive root, or an ancestor as an allowed dir; setup refuses those.
-- uses **full tool mode**. OpenCode permission actions are `<server>_<tool>` (`godot_game_eval`, `godot_delete_file`, ...). Compact mode exposes only `godot_call`, so per-operation confirmation rules cannot be enforced; do not enable compact mode.
-- OpenCode permissions: read-only tools are `allow`; `godot_game_eval` and every tool that can delete, overwrite or otherwise change files/game state resolve to `ask`. If OpenCode is unavailable or cannot enforce those rules, stop and tell the user instead of running the MCP.
+- With `--project`, detects installed agents (or uses `--agent <list|auto|all>`), backs up each existing config file, then merges one project-level godot entry per agent:
+  - OpenCode: `opencode.json` — read-only tools `allow`, `godot_game_eval` and every other tool `ask` (full mode).
+  - Claude Code: `.mcp.json` + `.claude/settings.json` — per-tool `allow`/`ask`, plus `enabledMcpjsonServers: ["godot"]` so a trusted workspace approves the project server (ignored in an untrusted folder until you trust it).
+  - Codex: `.codex/config.toml` — `default_tools_approval_mode = "prompt"`, read-only tools `approve`, everything else inherits prompt.
+  - Gemini CLI: `.gemini/settings.json` — `trust: false`, `includeTools` limited to the 34 read-only tools.
+  - Copilot CLI / VS Code Copilot: shared `.mcp.json` (`type: stdio`) with a `tools` allowlist limited to the 34 read-only tools.
+  - Antigravity: `.agents/mcp_config.json` — `enabledTools` limited to the 34 read-only tools, `disabled: false`.
+  - Cursor: MCP is skipped — Cursor's documented project-level controls are an allowlist only (tools allowed without approval); there is no project-level per-tool ask/deny or tool filter, so risky tools like `game_eval` cannot be forced to require confirmation. The skill is still linked.
+- Never edits global agent configs or persistent environment variables; never writes secrets. Sets `GODOT_MCP_ALLOWED_DIRS` to that one project folder only (never the home folder, Desktop, a drive root, or an ancestor; setup refuses those).
+- Uses **full tool mode** everywhere. Compact mode exposes only `godot_call`, so per-operation confirmation rules cannot be enforced; `--mode compact` is refused.
+- Copies the `mobile-godot` skill into each agent's project skill folder (`.opencode/skills`, `.claude/skills`, `.agents/skills`, `.github/skills`) as a real directory (not a symlink/junction, because some agents do not follow them). A marker file records that setup manages it. Uninstall removes only copies setup created and leaves foreign skill folders untouched.
 
-Check the setup with `doctor.mjs`: it must start the server, list the full tool set, call `get_godot_version` (expects `4.8...`), reject a folder outside the allowed project root, and read `get_project_info` when `project.godot` exists.
+Check the setup with `doctor.mjs`: it starts the server once, lists the full tool set, calls `get_godot_version` (expects `4.8...`), rejects a folder outside the allowed project root, reads `get_project_info` when `project.godot` exists, and asserts each agent's allow/ask/hidden permission mapping.
+
+## Uninstall
+
+```powershell
+node skills\mobile-godot\scripts\setup.mjs --project "C:\path\to\fresh-game" --uninstall --agent all
+```
+
+Removes only what setup added (godot MCP entries, permission rules, skill copies), restoring changed files from their backups. Other servers, settings and permission rules are kept. Safe to re-run.
 
 ## Division of work
 

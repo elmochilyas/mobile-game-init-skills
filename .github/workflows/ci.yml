@@ -65,16 +65,17 @@ jobs:
           echo "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b  /tmp/godot.zip" | sha512sum -c -
           unzip -q /tmp/godot.zip -d /tmp/godot
           chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
-      - name: Install pinned godot-mcp and configure a fresh project folder
+      - name: Install pinned godot-mcp and configure a fresh project folder for every detected agent
         run: |
           mkdir -p /tmp/godot-mcp-game
           printf 'config_version=5\n\n[application]\n\nconfig/name="CI Godot MCP"\n' > /tmp/godot-mcp-game/project.godot
           node skills/mobile-godot/scripts/setup.mjs \
             --dir /tmp/godot-mcp-tool \
             --project /tmp/godot-mcp-game \
-            --godot /tmp/godot/Godot_v4.8-stable_linux.x86_64
-      - name: Run doctor (server starts, reaches Godot, permissions enforced by config)
-        run: node skills/mobile-godot/scripts/doctor.mjs --project /tmp/godot-mcp-game
+            --godot /tmp/godot/Godot_v4.8-stable_linux.x86_64 \
+            --agent all
+      - name: Run doctor for every agent (server starts, reaches Godot, permissions enforced by config)
+        run: node skills/mobile-godot/scripts/doctor.mjs --project /tmp/godot-mcp-game --agent all
 
   # 2. Run init.mjs from an installed copy of the skills, in an empty folder, twice (idempotency)
   init-twice:
@@ -179,6 +180,8 @@ jobs:
         run: node tests/test-version-checks.mjs
       - name: Run Godot MCP integration tests (registry, permissions, config backup, CLI guards)
         run: node tests/test-godot-mcp.mjs
+      - name: Run Godot MCP multi-agent config tests (per-agent config, merge, backup, skill copy, uninstall)
+        run: node tests/test-godot-mcp-agents.mjs
       - name: Run Playwright game tests (built runner + blank starter, both orientations)
         run: node tests/test-playwright-games.mjs
 

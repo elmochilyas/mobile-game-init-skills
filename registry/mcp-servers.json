@@ -41,7 +41,10 @@
         },
         "compact": {
           "tools": 2,
-          "toolNames": ["godot_catalog", "godot_call"],
+          "toolNames": [
+            "godot_catalog",
+            "godot_call"
+          ],
           "toolsListBytes": 690
         }
       },
@@ -131,9 +134,259 @@
           "game_rpc"
         ],
         "mutatingDefault": "ask",
-        "note": "Everything not listed as readOnly requires confirmation. The explicit requireConfirmation list mirrors upstream destructive annotations (including game_eval) and is kept as an audit trail; a catch-all godot_* ask rule covers additive and unclassified runtime tools too."
+        "note": "Everything not listed as readOnly requires confirmation. requireConfirmation mirrors upstream destructive annotations (including game_eval) and is kept as an audit trail; unclassified lists the remaining live v3.5.0 tools (runtime/additive tools) that are not annotated read-only and therefore also require confirmation.",
+        "unclassified": [
+          "launch_editor",
+          "run_project",
+          "stop_project",
+          "capture_movie",
+          "run_project_tests",
+          "get_project_diagnostics",
+          "dotnet_build",
+          "add_node",
+          "game_click",
+          "game_key_press",
+          "game_mouse_move",
+          "game_set_property",
+          "game_call_method",
+          "game_instantiate_scene",
+          "game_change_scene",
+          "game_pause",
+          "import_project_assets",
+          "game_connect_signal",
+          "game_disconnect_signal",
+          "game_emit_signal",
+          "game_play_animation",
+          "game_tween_property",
+          "game_reparent_node",
+          "create_directory",
+          "game_key_hold",
+          "game_key_release",
+          "game_scroll",
+          "game_mouse_drag",
+          "game_gamepad",
+          "create_project",
+          "game_set_camera",
+          "game_spawn_node",
+          "game_set_shader_param",
+          "game_audio_play",
+          "game_audio_bus",
+          "game_tilemap",
+          "game_add_collision",
+          "game_environment",
+          "game_manage_group",
+          "game_create_timer",
+          "game_set_particles",
+          "game_create_animation",
+          "game_physics_body",
+          "game_create_joint",
+          "game_bone_pose",
+          "game_ui_theme",
+          "game_viewport",
+          "game_debug_draw",
+          "game_touch",
+          "game_input_action",
+          "game_window",
+          "game_time_scale",
+          "game_process_mode",
+          "game_world_settings",
+          "game_csg",
+          "game_multimesh",
+          "game_procedural_mesh",
+          "game_light_3d",
+          "game_mesh_instance",
+          "game_gridmap",
+          "game_3d_effects",
+          "game_gi",
+          "game_path_3d",
+          "game_sky",
+          "game_camera_attributes",
+          "game_navigation_3d",
+          "game_physics_3d",
+          "game_canvas",
+          "game_canvas_draw",
+          "game_light_2d",
+          "game_parallax",
+          "game_shape_2d",
+          "game_path_2d",
+          "game_physics_2d",
+          "game_animation_tree",
+          "game_animation_control",
+          "game_skeleton_ik",
+          "game_audio_effect",
+          "game_audio_bus_layout",
+          "game_audio_spatial",
+          "game_locale",
+          "game_ui_control",
+          "game_ui_text",
+          "game_ui_popup",
+          "game_ui_tree",
+          "game_ui_item_list",
+          "game_ui_tabs",
+          "game_ui_menu",
+          "game_ui_range",
+          "game_render_settings",
+          "game_visual_shader",
+          "game_terrain",
+          "game_video"
+        ]
       },
       "sourcesForPolicy": "build/tool-annotations.js in the verified v3.5.0 release tarball (READ_ONLY / DESTRUCTIVE sets)"
     }
-  ]
+  ],
+  "checkedOn": "2027-01-02",
+  "agents": {
+    "opencode": {
+      "label": "OpenCode",
+      "detect": [
+        "opencode"
+      ],
+      "mcpConfig": "opencode.json",
+      "enforcement": "per-tool-ask",
+      "skillDirs": [
+        ".opencode/skills"
+      ],
+      "questionTool": "question",
+      "docs": {
+        "mcp": "https://opencode.ai/docs/mcp-servers/",
+        "skills": "https://opencode.ai/docs/skills/",
+        "permissions": "https://opencode.ai/docs/permissions/",
+        "commands": "https://opencode.ai/docs/commands/",
+        "tools": "https://opencode.ai/docs/tools/"
+      }
+    },
+    "claude-code": {
+      "label": "Claude Code",
+      "detect": [
+        "claude"
+      ],
+      "mcpConfig": ".mcp.json",
+      "settingsConfig": ".claude/settings.json",
+      "enforcement": "per-tool-ask",
+      "skillDirs": [
+        ".claude/skills"
+      ],
+      "questionTool": "AskUserQuestion",
+      "docs": {
+        "mcp": "https://code.claude.com/docs/en/mcp",
+        "skills": "https://code.claude.com/docs/en/skills",
+        "permissions": "https://code.claude.com/docs/en/permissions",
+        "settings": "https://code.claude.com/docs/en/settings-reference",
+        "tools": "https://code.claude.com/docs/en/tools-reference"
+      }
+    },
+    "codex": {
+      "label": "OpenAI Codex CLI",
+      "detect": [
+        "codex"
+      ],
+      "mcpConfig": ".codex/config.toml",
+      "enforcement": "per-tool-ask",
+      "skillDirs": [
+        ".agents/skills"
+      ],
+      "questionTool": null,
+      "docs": {
+        "mcp": "https://developers.openai.com/codex/mcp/",
+        "skills": "https://developers.openai.com/codex/skills/",
+        "config": "https://developers.openai.com/codex/config-reference/"
+      }
+    },
+    "gemini-cli": {
+      "label": "Gemini CLI",
+      "detect": [
+        "gemini"
+      ],
+      "mcpConfig": ".gemini/settings.json",
+      "enforcement": "read-only-tools-only",
+      "skillDirs": [
+        ".agents/skills"
+      ],
+      "questionTool": "ask_user",
+      "docs": {
+        "mcp": "https://geminicli.com/docs/tools/mcp-server/",
+        "settings": "https://geminicli.com/docs/get-started/configuration/",
+        "skills": "https://geminicli.com/docs/cli/skills/",
+        "askUser": "https://geminicli.com/docs/tools/ask-user/",
+        "policy": "https://geminicli.com/docs/reference/policy-engine/"
+      }
+    },
+    "copilot-cli": {
+      "label": "GitHub Copilot CLI",
+      "detect": [
+        "copilot"
+      ],
+      "mcpConfig": ".mcp.json",
+      "enforcement": "read-only-tools-only",
+      "skillDirs": [
+        ".github/skills"
+      ],
+      "questionTool": "ask_user",
+      "docs": {
+        "mcp": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers",
+        "skills": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills",
+        "config": "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/configure-copilot-cli",
+        "permissions": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools",
+        "commandReference": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference"
+      }
+    },
+    "vscode": {
+      "label": "GitHub Copilot in VS Code",
+      "detect": [
+        "code"
+      ],
+      "mcpConfig": ".mcp.json",
+      "enforcement": "read-only-tools-only",
+      "skillDirs": [
+        ".github/skills"
+      ],
+      "questionTool": "vscode/askQuestions",
+      "docs": {
+        "mcp": "https://code.visualstudio.com/docs/agents/reference/mcp-configuration",
+        "skills": "https://code.visualstudio.com/docs/agents/reference/agent-skills-reference",
+        "approvals": "https://code.visualstudio.com/docs/agents/run/approvals",
+        "tools": "https://code.visualstudio.com/docs/agents/reference/tools-reference"
+      }
+    },
+    "antigravity": {
+      "label": "Google Antigravity (App, CLI, IDE)",
+      "detect": [
+        "agy",
+        "antigravity"
+      ],
+      "mcpConfig": ".agents/mcp_config.json",
+      "enforcement": "read-only-tools-only",
+      "skillDirs": [
+        ".agents/skills"
+      ],
+      "questionTool": null,
+      "docs": {
+        "mcp": "https://antigravity.google/docs/mcp/",
+        "skills": "https://antigravity.google/docs/skills/",
+        "settings": "https://antigravity.google/docs/settings/",
+        "permissions": "https://antigravity.google/docs/permissions/",
+        "trust": "https://antigravity.google/docs/workspace-trust/",
+        "discovery": "https://antigravity.google/docs/customization-discovery/"
+      }
+    },
+    "cursor": {
+      "label": "Cursor",
+      "detect": [
+        "cursor",
+        "cursor-agent"
+      ],
+      "mcpConfig": null,
+      "enforcement": "skipped",
+      "skipReason": "Cursor official docs (Grok Build Agents Window/TUI) document only an MCP allowlist in .cursor/permissions.json (mcpAllowlist, tools allowed without approval) and no project-level per-tool ask/deny or tool filter in .cursor/mcp.json. Risky tools like game_eval cannot be forced to require confirmation in the project, so setup does not configure the Godot MCP for Cursor.",
+      "skillDirs": [
+        ".agents/skills"
+      ],
+      "questionTool": null,
+      "docs": {
+        "mcp": "https://docs.grok.com/build/agents-window/mcp.md",
+        "skills": "https://docs.grok.com/build/agents-window/skills.md",
+        "permissions": "https://docs.grok.com/build/agents-window/reference/permissions.md"
+      }
+    }
+  }
 }

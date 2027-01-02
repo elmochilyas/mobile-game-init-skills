@@ -118,6 +118,42 @@ MCP-free smoke run after stopping the MCP session: `Godot --headless --path <fre
 - **Compact mode limitation:** per-operation permission rules cannot be enforced when every operation is hidden behind `godot_call`, so compact mode is not used.
 - **Intentionally not executed through MCP:** `game_eval` and delete/overwrite tools (blocked by the permission policy above), and `create_project` / `export_project` (the workflow requires the Godot command line for creation/export). They are present in the 170-tool list; none is missing for the required workflow.
 
+## Multi-agent setup results
+
+Docs were reviewed on 2027-01-02 for all eight agents in `registry/mcp-servers.json`. One source file (`registry/mcp-servers.json`) defines the pinned server, the 170-tool permission policy (34 read-only / 136 require confirmation) and per-agent metadata. `setup.mjs --agent all` writes one project-level config per agent; `doctor.mjs --agent all` validates each one and starts the MCP server once. Anything marked **UNTESTED** was not run through a real agent (agent not installed, not logged in, or no headless MCP path) and must not be relied upon.
+
+| Agent | Config written | Skill loads | MCP call works | Permissions enforced | Status |
+|---|---|---|---|---|---|
+| OpenCode | `opencode.json` (local server, full mode) | `.opencode/skills/mobile-godot` | Yes — `get_godot_version` → `4.8.stable.official.6b1d9928d` | Read-only allow (34); `game_eval` and `run_project` blocked (ask, auto-rejected non-interactively) | PASS (run) |
+| Claude Code | `.mcp.json` (stdio) + `.claude/settings.json` | `.claude/skills/mobile-godot` | Not run — `claude -p` requires login | Per-tool allow/ask; `enabledMcpjsonServers: ["godot"]` (honored only in trusted folders) | Static parse only; real call UNTESTED |
+| Codex | `.codex/config.toml` (`prompt` default, read-only `approve`) | `.agents/skills/mobile-godot` | Not run — not installed | Read-only approve; everything else prompt | UNTESTED |
+| Gemini CLI | `.gemini/settings.json` (`trust: false`, `includeTools` = read-only) | `.agents/skills/mobile-godot` | Not run — not installed | Only 34 read-only exposed; `game_eval`/mutating hidden | UNTESTED |
+| Copilot CLI | shared `.mcp.json` (`type: stdio`, tools allowlist = read-only) | `.github/skills/mobile-godot` | Yes — `get_godot_version` → `4.8.stable.official.6b1d9928d`; `game_eval` denied | Tools allowlist limits exposure; folder trust via `--trust-folder` | PASS (run) |
+| VS Code Copilot | shared `.mcp.json` (same as Copilot CLI) | `.github/skills/mobile-godot` | Not run — no Copilot/Chat extension installed | Tools allowlist limits exposure | UNTESTED |
+| Antigravity | `.agents/mcp_config.json` (`enabledTools` = read-only) | `.agents/skills/mobile-godot` | Yes — `get_godot_version` → `4.8.stable.official.6b1d9928d`; tool list = 34 read-only; `game_eval` → `GAME_EVAL_NOT_AVAILABLE` | enabledTools allowlist; workspace trust required | PASS (run, isolated `--settings` profile) |
+| Cursor | None — MCP skipped | `.agents/skills/mobile-godot` (linked) | Not applicable | Skipped: no project-level per-tool ask/deny or tool filter documented | By design (skip) |
+
+### Per-agent notes
+
+- **OpenCode** (real call, PASS): `opencode --standalone run --archived --format json -m opencode/deepseek-v4.1-flash-free "Use the godot MCP tool get_godot_version ..."` in the configured fresh folder returned `4.8.stable.official.6b1d9928d`. `game_eval` and `run_project` were auto-rejected (`! permission requested: godot_game_eval (*); auto-rejecting`). `opencode mcp list` reports `godot connected`. Evidence: `docs/v2/evidence/godot-mcp/oc-perm-*.txt`.
+- **Copilot CLI** (real call, PASS): with an isolated temp profile (`USERPROFILE`/`HOME`/`COPILOT_HOME` pointing at a temp folder), `copilot --trust-folder -p "Use the godot MCP tool get_godot_version ..." --allow-tool "godot(get_godot_version)"` returned `get_godot_version (MCP: godot) 4.8.stable.official.6b1d9928d`, exit 0. The tool-listing prompt returned exactly the 34 read-only tools. A `game_eval` call with `--allow-tool 'godot(game_eval)'` replied `GAME_EVAL_NOT_AVAILABLE` (allowlist enforced). `copilot skill list --trust-folder` shows `mobile-godot` under Project skills. Folder trust is required; `copilot mcp get` did not honor `--trust-folder` (known CLI quirk) but `-p` runs loaded the workspace config.
+- **Antigravity** (real call, PASS): `agy --settings '{"trustedWorkspaces":["<temp-project>"],"permissions":{"allow":["mcp(godot/get_godot_version)"]}}' -p "Use the godot MCP tool get_godot_version..."` returned `4.8.stable.official.6b1d9928d`. The tool list showed exactly the 34 read-only tools (no `game_eval`, no mutating tools); `game_eval` replied `GAME_EVAL_NOT_AVAILABLE`. Workspace `.agents/mcp_config.json` was written by setup; no global settings were modified. The global `trustedWorkspaces` list already contained unrelated folders and was not changed by setup. Real workspace trust through the App UI was not clicked through; CLI session-only `--settings` was used instead.
+- **Claude Code** (static parse only): `claude mcp get godot` parses `.mcp.json` (`Type: stdio`, command/args/env, `Scope: Project config`, `Status: Pending approval`). `claude mcp list` shows `Pending approval (run claude to approve)` because the folder is untrusted and not logged in. `enabledMcpjsonServers: ["godot"]` is written to `.claude/settings.json` but is ignored in an untrusted folder; `claude -p` loads project servers without asking while per-tool ask rules still apply. Real MCP call **UNTESTED** (not logged in; creating/logging into an account was not done without asking).
+- **VS Code** (UNTESTED): VS Code 1.151.1 is installed but no GitHub Copilot/Chat/Anthropic/OpenAI extension is present. `code --help` has no headless chat/MCP-call CLI. Installing an extension requires asking the user; not done.
+- **Codex** (UNTESTED): not installed. Config generation is unit-tested; a real MCP call was not attempted. Installing requires asking the user.
+- **Gemini CLI** (UNTESTED): not installed. Config generation is unit-tested; a real MCP call was not attempted. Installing requires asking the user.
+- **Cursor** (skipped by design): setup does not write any Cursor MCP config. The skill is copied into `.agents/skills/mobile-godot` (Cursor also reads `.agents/skills`). Cursor's documented controls are an MCP allowlist only; `game_eval` cannot be forced to require confirmation at the project level.
+
+### Evidence
+
+Real-agent transcripts and JSON are saved under `docs/v2/evidence/godot-mcp/`:
+- `oc-perm-allow.txt` — OpenCode `get_godot_version` allowed
+- `oc-perm-eval.txt` — OpenCode `game_eval` blocked
+- `oc-perm-run.txt` — OpenCode `run_project` blocked
+- `doctor.txt` — OpenCode doctor run (23 checks passed)
+
+Unrun agents are intentionally listed as **UNTESTED** above; no agent was installed and no account was created or logged into without asking.
+
 ## CI and what it does not cover
 
-The `godot-mcp` CI job downloads real Godot 4.8 Linux x86_64 (SHA-512 verified), runs `setup.mjs` (downloads the pinned tarball, checks SHA-256, installs with `--ignore-scripts`) and `doctor.mjs` (handshake, 170 tools, permissions, `get_godot_version`, outside-folder rejection, `get_project_info`). The `tests` job runs `tests/test-godot-mcp.mjs` (registry pin, skill content, permission logic, compact refusal, allowed-dir guards, config backup/merge, CLI guards). CI does not cover the Windows Godot/OpenCode run, real OpenCode permission prompts (only config/unit logic), Android export, phone install, or a physical tap; those are covered only by the local evidence above.
+The `godot-mcp` CI job downloads real Godot 4.8 Linux x86_64 (SHA-512 verified), runs `setup.mjs --agent all` (downloads the pinned tarball, checks SHA-256, installs with `--ignore-scripts`) and `doctor.mjs --agent all` (handshake, 170 tools, permissions, `get_godot_version`, outside-folder rejection, `get_project_info` for every selected agent). The `tests` job runs `tests/test-godot-mcp.mjs` (registry pin, skill content, permission logic, compact refusal, allowed-dir guards, config backup/merge, CLI guards) and `tests/test-godot-mcp-agents.mjs` (per-agent config generation, merge preserves unrelated settings, exact-byte backups, idempotency, skill copies, Cursor skip, uninstall, CLI guards). CI does not cover the Windows Godot/OpenCode run, real OpenCode permission prompts (only config/unit logic), Android export, phone install, or a physical tap; those are covered only by the local evidence above.
